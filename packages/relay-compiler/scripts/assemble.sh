@@ -13,7 +13,6 @@
 #
 #   <artifacts-dir>/linux-x64/relay
 #   <artifacts-dir>/linux-arm64/relay
-#   <artifacts-dir>/macos-x64/relay
 #   <artifacts-dir>/macos-arm64/relay
 #   <artifacts-dir>/win-x64/relay.exe
 #
@@ -26,7 +25,7 @@ ARTIFACTS_DIR="${1:?usage: assemble.sh <artifacts-dir>}"
 PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 copied=0
-for platform in linux-x64 linux-arm64 macos-x64 macos-arm64 win-x64; do
+for platform in linux-x64 linux-arm64 macos-arm64 win-x64; do
   bin="relay"
   if [ "$platform" = "win-x64" ]; then
     bin="relay.exe"

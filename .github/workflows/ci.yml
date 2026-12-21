@@ -177,10 +177,6 @@ jobs:
             artifact-name: relay-bin-linux-arm64
             features: vendored
             cross: true
-          - target: x86_64-apple-darwin
-            os: macos-latest
-            build-name: relay
-            artifact-name: relay-bin-macos-x64
           - target: aarch64-apple-darwin
             os: macos-latest
             build-name: relay
@@ -262,11 +258,6 @@ jobs:
         with:
           name: relay-bin-linux-arm64
           path: artifacts/linux-arm64
-      - name: Download artifact relay-bin-macos-x64
-        uses: actions/download-artifact@v7
-        with:
-          name: relay-bin-macos-x64
-          path: artifacts/macos-x64
       - name: Download artifact relay-bin-macos-arm64
         uses: actions/download-artifact@v7
         with:
@@ -282,7 +273,6 @@ jobs:
         run: |
           chmod +x linux-x64/relay
           chmod +x linux-arm64/relay
-          chmod +x macos-x64/relay
           chmod +x macos-arm64/relay
 
       - name: Build latest (main) version

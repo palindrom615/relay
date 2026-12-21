@@ -23,7 +23,6 @@
     "README.md",
     "linux-x64/relay",
     "linux-arm64/relay",
-    "macos-x64/relay",
     "macos-arm64/relay",
     "win-x64/relay.exe"
   ],

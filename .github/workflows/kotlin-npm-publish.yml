@@ -28,10 +28,6 @@ jobs:
             artifact-name: linux-arm64
             features: vendored
             cross: true
-          - target: x86_64-apple-darwin
-            os: macos-latest
-            build-name: relay
-            artifact-name: macos-x64
           - target: aarch64-apple-darwin
             os: macos-latest
             build-name: relay
@@ -96,7 +92,7 @@ jobs:
           path: artifacts
       - name: Stage binaries as <platform>/relay[.exe]
         run: |
-          for platform in linux-x64 linux-arm64 macos-x64 macos-arm64 win-x64; do
+          for platform in linux-x64 linux-arm64 macos-arm64 win-x64; do
             mkdir -p "staged/$platform"
             cp artifacts/relay-bin-$platform/* "staged/$platform/"
           done
