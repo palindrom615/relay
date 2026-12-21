@@ -29,7 +29,7 @@ jobs:
             features: vendored
             cross: true
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: [self-hosted, macOS, ARM64]
             build-name: relay
             artifact-name: macos-arm64
           - target: x86_64-pc-windows-msvc

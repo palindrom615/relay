@@ -79,15 +79,15 @@ jobs:
         run: yarn run typecheck
 
   build-tests:
-    name: Rust Tests (${{ matrix.target.os }})
+    name: Rust Tests (${{ matrix.target.target }})
     strategy:
       matrix:
         target:
           - target: ubuntu-latest
             os: ubuntu-latest
             features: vendored
-          - target: macos-latest
-            os: macos-latest
+          - target: macos-arm64
+            os: [self-hosted, macOS, ARM64]
           - target: windows-latest
             os: windows-latest
     runs-on: ${{ matrix.target.os }}
@@ -109,15 +109,15 @@ jobs:
         run: cargo test --manifest-path=compiler/Cargo.toml --locked ${{ matrix.target.features && '--features' }} ${{ matrix.target.features }}
 
   build-test-projects:
-    name: Compiler output check (${{ matrix.target.os }})
+    name: Compiler output check (${{ matrix.target.target }})
     strategy:
       matrix:
         target:
           - target: ubuntu-latest
             os: ubuntu-latest
             features: vendored
-          - target: macos-latest
-            os: macos-latest
+          - target: macos-arm64
+            os: [self-hosted, macOS, ARM64]
           # TODO: Fix windows build. It is failing on Resolvers
           # - target: windows-latest
           #   os: windows-latest
@@ -178,7 +178,7 @@ jobs:
             features: vendored
             cross: true
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: [self-hosted, macOS, ARM64]
             build-name: relay
             artifact-name: relay-bin-macos-arm64
           - target: x86_64-pc-windows-msvc
