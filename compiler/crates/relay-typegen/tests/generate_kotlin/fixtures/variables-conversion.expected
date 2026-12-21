@@ -1,0 +1,92 @@
+==================================== INPUT ====================================
+query VariablesConversionQuery($env: Environment, $search: StorySearchInput) {
+  settings(environment: $env) {
+    notifications
+  }
+  me {
+    storySearch(query: $search) {
+      id
+    }
+  }
+}
+
+mutation VariablesConversionMutation($body: CommentBodyInput) {
+  setCommentBody(commentID: "1", body: $body) {
+    id
+  }
+}
+==================================== OUTPUT ===================================
+public data class VariablesConversionMutation_Variables(
+    public val body: CommentBodyInput? = null,
+) : RelayVariables<VariablesConversionMutation> {
+    public override fun toVariablesMap(): Map<String, Any?> = buildMap {
+        (body?.toVariablesMap())?.let { put("body", it) }
+    }
+}
+
+public data class VariablesConversionMutation_Data(
+    public val setCommentBody: VariablesConversionMutation_Data_SetCommentBody?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun VariablesConversionMutation_Data_parse(raw: Map<String, Any?>): VariablesConversionMutation_Data = VariablesConversionMutation_Data(
+    setCommentBody = (raw["setCommentBody"] as? Map<String, Any?>)?.let { VariablesConversionMutation_Data_SetCommentBody_parse(it) },
+)
+
+public data class VariablesConversionMutation_Data_SetCommentBody(
+    public val id: String,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun VariablesConversionMutation_Data_SetCommentBody_parse(raw: Map<String, Any?>): VariablesConversionMutation_Data_SetCommentBody = VariablesConversionMutation_Data_SetCommentBody(
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+)
+
+-------------------------------------------------------------------------------
+public data class VariablesConversionQuery_Variables(
+    public val env: Environment? = null,
+    public val search: StorySearchInput? = null,
+) : RelayVariables<VariablesConversionQuery> {
+    public override fun toVariablesMap(): Map<String, Any?> = buildMap {
+        (env?.takeUnless { it == Environment.UNKNOWN__ }?.let { Environment.wireNameOf(it) })?.let { put("env", it) }
+        (search?.toVariablesMap())?.let { put("search", it) }
+    }
+}
+
+public data class VariablesConversionQuery_Data(
+    public val me: VariablesConversionQuery_Data_Me?,
+    public val settings: VariablesConversionQuery_Data_Settings?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun VariablesConversionQuery_Data_parse(raw: Map<String, Any?>): VariablesConversionQuery_Data = VariablesConversionQuery_Data(
+    me = (raw["me"] as? Map<String, Any?>)?.let { VariablesConversionQuery_Data_Me_parse(it) },
+    settings = (raw["settings"] as? Map<String, Any?>)?.let { VariablesConversionQuery_Data_Settings_parse(it) },
+)
+
+public data class VariablesConversionQuery_Data_Me(
+    public val storySearch: List<VariablesConversionQuery_Data_Me_StorySearchItem?>?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun VariablesConversionQuery_Data_Me_parse(raw: Map<String, Any?>): VariablesConversionQuery_Data_Me = VariablesConversionQuery_Data_Me(
+    storySearch = (raw["storySearch"] as? List<*>)?.map { item0 -> (item0 as? Map<String, Any?>)?.let { VariablesConversionQuery_Data_Me_StorySearchItem_parse(it) } },
+)
+
+public data class VariablesConversionQuery_Data_Me_StorySearchItem(
+    public val id: String,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun VariablesConversionQuery_Data_Me_StorySearchItem_parse(raw: Map<String, Any?>): VariablesConversionQuery_Data_Me_StorySearchItem = VariablesConversionQuery_Data_Me_StorySearchItem(
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+)
+
+public data class VariablesConversionQuery_Data_Settings(
+    public val notifications: Boolean?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun VariablesConversionQuery_Data_Settings_parse(raw: Map<String, Any?>): VariablesConversionQuery_Data_Settings = VariablesConversionQuery_Data_Settings(
+    notifications = raw["notifications"] as? Boolean,
+)

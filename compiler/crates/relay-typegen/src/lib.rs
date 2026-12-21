@@ -163,6 +163,7 @@ fn generate_fragment_type_exports_section_impl(
     let mut writer = new_writer_from_config(
         &project_config.typegen_config,
         use_flow_modern_syntax(project_config, fragment_definition.name.item.0),
+        Some(schema),
     );
     write_fragment_type_exports_section(&typegen_context, fragment_definition, &mut writer)
         .unwrap();
@@ -192,6 +193,7 @@ pub fn generate_named_validator_export(
     let mut writer = new_writer_from_config(
         &project_config.typegen_config,
         use_flow_modern_syntax(project_config, fragment_definition.name.item.0),
+        Some(schema),
     );
     write_validator_function(&typegen_context, fragment_definition, &mut writer).unwrap();
     let validator_function_body = writer.into_string();
@@ -234,6 +236,7 @@ pub fn generate_operation_type_exports_section(
     let mut writer = new_writer_from_config(
         &project_config.typegen_config,
         use_flow_modern_syntax(project_config, typegen_operation.name.item.0),
+        Some(schema),
     );
     write_operation_type_exports_section(
         &typegen_context,
@@ -274,6 +277,7 @@ pub fn generate_split_operation_type_exports_section(
     let mut writer = new_writer_from_config(
         &project_config.typegen_config,
         use_flow_modern_syntax(project_config, typegen_operation.name.item.0),
+        Some(schema),
     );
 
     write_split_operation_type_exports_section(
@@ -351,7 +355,7 @@ pub fn generate_kotlin_schema_types_section(
             is_extra_artifact_branch_module: false,
         },
     );
-    let mut writer = new_writer_from_config(&project_config.typegen_config, false);
+    let mut writer = new_writer_from_config(&project_config.typegen_config, false, Some(schema));
     write_kotlin_schema_types_section(&typegen_context, &mut writer).unwrap();
     writer.into_string()
 }

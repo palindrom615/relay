@@ -42,6 +42,7 @@ use md5::Md5;
 use relay_config::JsModuleFormat;
 use relay_config::ProjectConfig;
 use relay_config::Surface;
+use relay_config::TypegenLanguage;
 use relay_transforms::CLIENT_EXTENSION_DIRECTIVE_NAME;
 use relay_transforms::CatchMetadataDirective;
 use relay_transforms::ClientEdgeMetadata;
@@ -1247,12 +1248,55 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
         }))
     }
 
+    /// Fork Kotlin artifacts enrich nodeJson with schema-derived keys
+    /// the JS artifact shape does not carry (scalar `concreteType`,
+    /// inline-fragment `possibleTypes`, field-level
+    /// `throwOnFieldError`); the Kotlin runtime parser reads them when
+    /// present. Gated to the Kotlin language so JS/TS/Flow artifacts
+    /// are byte-identical to upstream.
+    fn is_kotlin(&self) -> bool {
+        self.project_config.typegen_config.language == TypegenLanguage::Kotlin
+    }
+
+    fn field_throw_on_field_error(&self, schema_field: &Field) -> bool {
+        self.is_kotlin()
+            && schema_field
+                .directives
+                .iter()
+                .any(|directive| directive.name == *THROW_ON_FIELD_ERROR_DIRECTIVE_NAME)
+    }
+
+    /// Kotlin-only `possibleTypes` for abstract inline fragments:
+    /// concrete possible types from the schema, so the Kotlin reader
+    /// can match inline fragments without relying solely on the
+    /// abstractKey discriminator.
+    fn possible_types_entry(&mut self, type_condition: Type) -> Option<ObjectEntry> {
+        if !self.is_kotlin() || !type_condition.is_abstract_type() {
+            return None;
+        }
+        let object_ids: Vec<_> = match type_condition {
+            Type::Interface(id) => self.schema.interface(id).implementing_objects.clone(),
+            Type::Union(id) => self.schema.union(id).members.clone(),
+            _ => return None,
+        };
+        let mut names: Vec<StringKey> = object_ids
+            .into_iter()
+            .map(|id| self.schema.get_type_name(Type::Object(id)))
+            .collect();
+        names.sort_by_key(|name| name.lookup().to_string());
+        names.dedup();
+        Some(ObjectEntry {
+            key: CODEGEN_CONSTANTS.possible_types,
+            value: Primitive::Key(self.array(names.into_iter().map(Primitive::String).collect())),
+        })
+    }
+
     fn build_scalar_field(&mut self, field: &ScalarField) -> Primitive {
         let schema_field = self.schema.field(field.definition.item);
         let (name, alias) =
             self.build_field_name_and_alias(schema_field.name.item, field.alias, &field.directives);
         let args = self.build_arguments(&field.arguments);
-        let primitive = Primitive::Key(self.object(object! {
+        let mut object = object! {
             :build_alias(alias, name),
             args: match args {
                     None => Primitive::SkippableNull,
@@ -1270,7 +1314,31 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
                         }
                     }
                 },
-        }));
+        };
+        if self.is_kotlin() {
+            // Custom-scalar concreteType drives ScalarCodec decode in
+            // the Kotlin runtime normalizer/reader.
+            let inner = schema_field.type_.inner();
+            if matches!(inner, Type::Scalar(_)) {
+                let type_name = self.schema.get_type_name(inner);
+                if !matches!(
+                    type_name.lookup(),
+                    "ID" | "String" | "Int" | "Float" | "Boolean"
+                ) {
+                    object.push(ObjectEntry {
+                        key: CODEGEN_CONSTANTS.concrete_type,
+                        value: Primitive::String(type_name),
+                    });
+                }
+            }
+            if self.field_throw_on_field_error(schema_field) {
+                object.push(ObjectEntry {
+                    key: CODEGEN_CONSTANTS.throw_on_field_error,
+                    value: Primitive::Bool(true),
+                });
+            }
+        }
+        let primitive = Primitive::Key(self.object(object));
 
         if let Some(required_metadata) = RequiredMetadataDirective::find(&field.directives) {
             self.build_required_field(required_metadata, primitive)
@@ -1345,7 +1413,7 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
             self.build_field_name_and_alias(schema_field.name.item, field.alias, &field.directives);
         let args = self.build_arguments(&field.arguments);
         let selections = self.build_selections(context, field.selections.iter());
-        let primitive = Primitive::Key(self.object(object! {
+        let mut object = object! {
             :build_alias(alias, name),
             args: match args {
                     None => Primitive::SkippableNull,
@@ -1370,7 +1438,14 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
                     }
                 }
             },
-        }));
+        };
+        if self.field_throw_on_field_error(schema_field) {
+            object.push(ObjectEntry {
+                key: CODEGEN_CONSTANTS.throw_on_field_error,
+                value: Primitive::Bool(true),
+            });
+        }
+        let primitive = Primitive::Key(self.object(object));
 
         if let Some(required_metadata) = RequiredMetadataDirective::find(&field.directives) {
             self.build_required_field(required_metadata, primitive)
@@ -2284,7 +2359,7 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
                                         !is_type_discriminator_selection(selection)
                                     }),
                                 );
-                                return Primitive::Key(self.object(object! {
+                                let mut object = object! {
                                     kind: Primitive::String(CODEGEN_CONSTANTS.inline_fragment),
                                     selections: selections,
                                     type_: Primitive::String(
@@ -2296,13 +2371,17 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
                                                 type_condition,
                                             ),
                                         ),
-                                }));
+                                };
+                                if let Some(entry) = self.possible_types_entry(type_condition) {
+                                    object.push(entry);
+                                }
+                                return Primitive::Key(self.object(object));
                             }
                         }
                     }
                 }
                 let selections = self.build_selections(context, inline_frag.selections.iter());
-                let primitive = Primitive::Key(self.object(object! {
+                let mut object = object! {
                     kind: Primitive::String(CODEGEN_CONSTANTS.inline_fragment),
                     selections: selections,
                     type_: Primitive::String(self.schema.get_type_name(type_condition)),
@@ -2314,7 +2393,11 @@ impl<'schema, 'builder, 'config> CodegenBuilder<'schema, 'builder, 'config> {
                         } else {
                             Primitive::SkippableNull
                         },
-                }));
+                };
+                if let Some(entry) = self.possible_types_entry(type_condition) {
+                    object.push(entry);
+                }
+                let primitive = Primitive::Key(self.object(object));
                 if let Some(fragment_alias_metadata) =
                     FragmentAliasMetadata::find(&inline_frag.directives)
                 {

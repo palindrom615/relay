@@ -1,0 +1,54 @@
+==================================== INPUT ====================================
+query CatchAndSpreadQuery {
+  me {
+    ...CatchAndSpread_user
+    lastName @catch(to: RESULT)
+  }
+}
+
+fragment CatchAndSpread_user on User {
+  id
+  name
+}
+==================================== OUTPUT ===================================
+public class CatchAndSpreadQuery_Variables : RelayVariables<CatchAndSpreadQuery> {
+    public override fun toVariablesMap(): Map<String, Any?> = emptyMap()
+}
+
+public data class CatchAndSpreadQuery_Data(
+    public val me: CatchAndSpreadQuery_Data_Me?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CatchAndSpreadQuery_Data_parse(raw: Map<String, Any?>): CatchAndSpreadQuery_Data = CatchAndSpreadQuery_Data(
+    me = (raw["me"] as? Map<String, Any?>)?.let { CatchAndSpreadQuery_Data_Me_parse(it) },
+)
+
+public data class CatchAndSpreadQuery_Data_Me(
+    public val lastName: RelayResult<String?>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : CatchAndSpread_user_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun CatchAndSpreadQuery_Data_Me_parse(raw: Map<String, Any?>): CatchAndSpreadQuery_Data_Me = CatchAndSpreadQuery_Data_Me(
+    lastName = (raw["lastName"] as? RelayResult<*>)?.let { result -> when (result) { is RelayResult.Ok -> RelayResult.Ok(result.value as? String); is RelayResult.Err -> result } } ?: runCatching { RelayResult.Ok(raw["lastName"] as? String) }.getOrElse { RelayResult.Err(listOf(it)) },
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) CatchAndSpread_user selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) CatchAndSpread_user selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
+)
+
+-------------------------------------------------------------------------------
+public typealias CatchAndSpread_user_FragmentType = CatchAndSpread_user_Key
+
+public data class CatchAndSpread_user_Data(
+    public val id: String,
+    public val name: String?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CatchAndSpread_user_Data_parse(raw: Map<String, Any?>): CatchAndSpread_user_Data = CatchAndSpread_user_Data(
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    name = raw["name"] as? String,
+)
+
+public interface CatchAndSpread_user_Key : FragmentRef<CatchAndSpread_user_Data>

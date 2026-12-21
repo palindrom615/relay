@@ -9,35 +9,46 @@ mutation InputHasArray($input: UpdateAllSeenStateInput) @raw_response_type {
 ==================================== OUTPUT ===================================
 public data class InputHasArray_Variables(
     public val input: UpdateAllSeenStateInput? = null,
-)
+) : RelayVariables<InputHasArray> {
+    public override fun toVariablesMap(): Map<String, Any?> = buildMap {
+        (input?.toVariablesMap())?.let { put("input", it) }
+    }
+}
 
 public data class InputHasArray_Data(
     public val viewerNotificationsUpdateAllSeenState: InputHasArray_Data_ViewerNotificationsUpdateAllSeenState?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_Data_parse(raw: Map<String, Any?>): InputHasArray_Data = InputHasArray_Data(
+    viewerNotificationsUpdateAllSeenState = (raw["viewerNotificationsUpdateAllSeenState"] as? Map<String, Any?>)?.let { InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_parse(it) },
 )
 
 public data class InputHasArray_Data_ViewerNotificationsUpdateAllSeenState(
     public val stories: List<InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_parse(raw: Map<String, Any?>): InputHasArray_Data_ViewerNotificationsUpdateAllSeenState = InputHasArray_Data_ViewerNotificationsUpdateAllSeenState(
+    stories = (raw["stories"] as? List<*>)?.map { item0 -> (item0 as? Map<String, Any?>)?.let { InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem_parse(it) } },
+)
+
 public data class InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem(
     public val actorCount: Int?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem_parse(raw: Map<String, Any?>): InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem = InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem(
+    actorCount = (raw["actorCount"] as? Number)?.toInt(),
 )
 
 public sealed interface InputHasArray_RawResponse {
     public val viewerNotificationsUpdateAllSeenState: InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState?
 }
 
-public data class InputHasArray_RawResponse_Variant1(
-    public override val viewerNotificationsUpdateAllSeenState: InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState?,
-) : InputHasArray_RawResponse
-
 public sealed interface InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState {
     public val stories: List<InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?
 }
-
-public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1(
-    public override val stories: List<InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem?>?,
-) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState
 
 public sealed interface InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem {
     public val actorCount: Int?
@@ -49,40 +60,35 @@ public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenStat
     public override val id: String,
 ) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem
 
-public sealed interface InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem {
-    public val actorCount: Int?
-    public val id: String
-}
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1_parse(raw: Map<String, Any?>): InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1 = InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1(
+    actorCount = (raw["actorCount"] as? Number)?.toInt(),
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+)
 
-public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem_Variant1(
-    public override val actorCount: Int?,
-    public override val id: String,
-) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_parse(raw: Map<String, Any?>): InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem = InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1_parse(raw)
 
-public sealed interface InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState {
-    public val stories: List<InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?
-}
+public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1(
+    public override val stories: List<InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?,
+) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState
 
-public data class InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1(
-    public override val stories: List<InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem?>?,
-) : InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_parse(raw: Map<String, Any?>): InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1 = InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1(
+    stories = (raw["stories"] as? List<*>)?.map { item0 -> (item0 as? Map<String, Any?>)?.let { InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_parse(it) } },
+)
 
-public sealed interface InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem {
-    public val actorCount: Int?
-    public val id: String
-}
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_parse(raw: Map<String, Any?>): InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState = InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_parse(raw)
 
-public data class InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1(
-    public override val actorCount: Int?,
-    public override val id: String,
-) : InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem
+public data class InputHasArray_RawResponse_Variant1(
+    public override val viewerNotificationsUpdateAllSeenState: InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState?,
+) : InputHasArray_RawResponse
 
-public sealed interface InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem {
-    public val actorCount: Int?
-    public val id: String
-}
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_RawResponse_Variant1_parse(raw: Map<String, Any?>): InputHasArray_RawResponse_Variant1 = InputHasArray_RawResponse_Variant1(
+    viewerNotificationsUpdateAllSeenState = (raw["viewerNotificationsUpdateAllSeenState"] as? Map<String, Any?>)?.let { InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_parse(it) },
+)
 
-public data class InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem_Variant1(
-    public override val actorCount: Int?,
-    public override val id: String,
-) : InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem
+@Suppress("UNCHECKED_CAST")
+public fun InputHasArray_RawResponse_parse(raw: Map<String, Any?>): InputHasArray_RawResponse = InputHasArray_RawResponse_Variant1_parse(raw)

@@ -6,13 +6,26 @@ query FooQuery {
   }
 }
 ==================================== OUTPUT ===================================
-public class FooQuery_Variables
+public class FooQuery_Variables : RelayVariables<FooQuery> {
+    public override fun toVariablesMap(): Map<String, Any?> = emptyMap()
+}
 
 public data class FooQuery_Data(
     public val me: FooQuery_Data_Me?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun FooQuery_Data_parse(raw: Map<String, Any?>): FooQuery_Data = FooQuery_Data(
+    me = (raw["me"] as? Map<String, Any?>)?.let { FooQuery_Data_Me_parse(it) },
+)
+
 public data class FooQuery_Data_Me(
     public val firstName: String?,
     public val lastName: String,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun FooQuery_Data_Me_parse(raw: Map<String, Any?>): FooQuery_Data_Me = FooQuery_Data_Me(
+    firstName = raw["firstName"] as? String,
+    lastName = (raw["lastName"] as? String) ?: error("Relay field 'lastName' was null"),
 )

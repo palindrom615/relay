@@ -54,6 +54,11 @@ public data class ConcreateTypes_Data(
     public val actor: ConcreateTypes_Data_Actor?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun ConcreateTypes_Data_parse(raw: Map<String, Any?>): ConcreateTypes_Data = ConcreateTypes_Data(
+    actor = (raw["actor"] as? Map<String, Any?>)?.let { ConcreateTypes_Data_Actor_parse(it) },
+)
+
 public sealed interface ConcreateTypes_Data_Actor {
     public val __typename: String
 }
@@ -64,8 +69,22 @@ public data class ConcreateTypes_Data_Actor_AsPage(
     public val id: String,
 ) : ConcreateTypes_Data_Actor
 
+@Suppress("UNCHECKED_CAST")
+public fun ConcreateTypes_Data_Actor_AsPage_parse(raw: Map<String, Any?>): ConcreateTypes_Data_Actor_AsPage = ConcreateTypes_Data_Actor_AsPage(
+    __typename = (raw["__typename"] as? String) ?: "Page",
+    PageFragment = (raw["PageFragment"] as? Map<String, Any?>)?.let { ConcreateTypes_Data_Actor_AsPage_PageFragment_parse(it) },
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+)
+
 public data class ConcreateTypes_Data_Actor_AsPage_PageFragment(
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : PageFragment_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun ConcreateTypes_Data_Actor_AsPage_PageFragment_parse(raw: Map<String, Any?>): ConcreateTypes_Data_Actor_AsPage_PageFragment = ConcreateTypes_Data_Actor_AsPage_PageFragment(
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) PageFragment selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) PageFragment selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public data class ConcreateTypes_Data_Actor_AsUser(
@@ -73,9 +92,27 @@ public data class ConcreateTypes_Data_Actor_AsUser(
     public val name: String?,
 ) : ConcreateTypes_Data_Actor
 
+@Suppress("UNCHECKED_CAST")
+public fun ConcreateTypes_Data_Actor_AsUser_parse(raw: Map<String, Any?>): ConcreateTypes_Data_Actor_AsUser = ConcreateTypes_Data_Actor_AsUser(
+    __typename = (raw["__typename"] as? String) ?: "User",
+    name = raw["name"] as? String,
+)
+
 public data class ConcreateTypes_Data_Actor_Unknown(
     public override val __typename: String,
 ) : ConcreateTypes_Data_Actor
+
+@Suppress("UNCHECKED_CAST")
+public fun ConcreateTypes_Data_Actor_Unknown_parse(raw: Map<String, Any?>): ConcreateTypes_Data_Actor_Unknown = ConcreateTypes_Data_Actor_Unknown(
+    __typename = (raw["__typename"] as? String) ?: error("Relay field '__typename' was null"),
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun ConcreateTypes_Data_Actor_parse(raw: Map<String, Any?>): ConcreateTypes_Data_Actor = when {
+    raw["__typename"] == "Page" || (raw["__typename"] == null && (raw.containsKey("PageFragment") || raw.containsKey("id"))) -> ConcreateTypes_Data_Actor_AsPage_parse(raw)
+    raw["__typename"] == "User" || (raw["__typename"] == null && (raw.containsKey("name"))) -> ConcreateTypes_Data_Actor_AsUser_parse(raw)
+    else -> ConcreateTypes_Data_Actor_Unknown_parse(raw)
+}
 
 public interface ConcreateTypes_Key : FragmentRef<ConcreateTypes_Data>
 
@@ -88,24 +125,65 @@ public data class FragmentSpread_Data(
     public val fragAndField: FragmentSpread_Data_FragAndField?,
     public val id: String,
     public val justFrag: FragmentSpread_Data_JustFrag?,
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : OtherFragment_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun FragmentSpread_Data_parse(raw: Map<String, Any?>): FragmentSpread_Data = FragmentSpread_Data(
+    UserFrag1 = (raw["UserFrag1"] as? Map<String, Any?>)?.let { FragmentSpread_Data_UserFrag1_parse(it) },
+    UserFrag2 = (raw["UserFrag2"] as? Map<String, Any?>)?.let { FragmentSpread_Data_UserFrag2_parse(it) },
+    fragAndField = (raw["fragAndField"] as? Map<String, Any?>)?.let { FragmentSpread_Data_FragAndField_parse(it) },
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    justFrag = (raw["justFrag"] as? Map<String, Any?>)?.let { FragmentSpread_Data_JustFrag_parse(it) },
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) OtherFragment selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) OtherFragment selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public data class FragmentSpread_Data_UserFrag1(
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : UserFrag1_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun FragmentSpread_Data_UserFrag1_parse(raw: Map<String, Any?>): FragmentSpread_Data_UserFrag1 = FragmentSpread_Data_UserFrag1(
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) UserFrag1 selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) UserFrag1 selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public data class FragmentSpread_Data_UserFrag2(
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : UserFrag2_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun FragmentSpread_Data_UserFrag2_parse(raw: Map<String, Any?>): FragmentSpread_Data_UserFrag2 = FragmentSpread_Data_UserFrag2(
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) UserFrag2 selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) UserFrag2 selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public data class FragmentSpread_Data_FragAndField(
     public val uri: String?,
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : PictureFragment_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun FragmentSpread_Data_FragAndField_parse(raw: Map<String, Any?>): FragmentSpread_Data_FragAndField = FragmentSpread_Data_FragAndField(
+    uri = raw["uri"] as? String,
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) PictureFragment selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) PictureFragment selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public data class FragmentSpread_Data_JustFrag(
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : PictureFragment_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun FragmentSpread_Data_JustFrag_parse(raw: Map<String, Any?>): FragmentSpread_Data_JustFrag = FragmentSpread_Data_JustFrag(
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) PictureFragment selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) PictureFragment selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public interface FragmentSpread_Key : FragmentRef<FragmentSpread_Data>
@@ -117,6 +195,11 @@ public data class OtherFragment_Data(
     public val __typename: String,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun OtherFragment_Data_parse(raw: Map<String, Any?>): OtherFragment_Data = OtherFragment_Data(
+    __typename = (raw["__typename"] as? String) ?: error("Relay field '__typename' was null"),
+)
+
 public interface OtherFragment_Key : FragmentRef<OtherFragment_Data>
 
 -------------------------------------------------------------------------------
@@ -124,6 +207,11 @@ public typealias PageFragment_FragmentType = PageFragment_Key
 
 public data class PageFragment_Data(
     public val __typename: String = "Page",
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun PageFragment_Data_parse(raw: Map<String, Any?>): PageFragment_Data = PageFragment_Data(
+    __typename = (raw["__typename"] as? String) ?: "Page",
 )
 
 public interface PageFragment_Key : FragmentRef<PageFragment_Data>
@@ -135,6 +223,11 @@ public data class PictureFragment_Data(
     public val __typename: String = "Image",
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun PictureFragment_Data_parse(raw: Map<String, Any?>): PictureFragment_Data = PictureFragment_Data(
+    __typename = (raw["__typename"] as? String) ?: "Image",
+)
+
 public interface PictureFragment_Key : FragmentRef<PictureFragment_Data>
 
 -------------------------------------------------------------------------------
@@ -144,6 +237,11 @@ public data class UserFrag1_Data(
     public val __typename: String = "User",
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun UserFrag1_Data_parse(raw: Map<String, Any?>): UserFrag1_Data = UserFrag1_Data(
+    __typename = (raw["__typename"] as? String) ?: "User",
+)
+
 public interface UserFrag1_Key : FragmentRef<UserFrag1_Data>
 
 -------------------------------------------------------------------------------
@@ -151,6 +249,11 @@ public typealias UserFrag2_FragmentType = UserFrag2_Key
 
 public data class UserFrag2_Data(
     public val __typename: String = "User",
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun UserFrag2_Data_parse(raw: Map<String, Any?>): UserFrag2_Data = UserFrag2_Data(
+    __typename = (raw["__typename"] as? String) ?: "User",
 )
 
 public interface UserFrag2_Key : FragmentRef<UserFrag2_Data>

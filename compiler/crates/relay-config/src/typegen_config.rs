@@ -198,6 +198,13 @@ pub struct TypegenConfig {
     /// declaration is emitted.
     #[serde(default)]
     pub kotlin_package: Option<String>,
+
+    /// # For Kotlin type generation
+    /// Annotate generated data classes with
+    /// `@androidx.compose.runtime.Immutable` (requires the Compose
+    /// runtime on the classpath of the generated code).
+    #[serde(default)]
+    pub kotlin_compose_immutable: bool,
 }
 
 fn get_true() -> bool {
@@ -220,6 +227,7 @@ impl Default for TypegenConfig {
             resolver_context_type: Default::default(),
             one_of_type: Default::default(),
             kotlin_package: Default::default(),
+            kotlin_compose_immutable: Default::default(),
         }
     }
 }

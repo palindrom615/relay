@@ -1,0 +1,11 @@
+query CatchAndSpreadQuery {
+  me {
+    ...CatchAndSpread_user
+    lastName @catch(to: RESULT)
+  }
+}
+
+fragment CatchAndSpread_user on User {
+  id
+  name
+}

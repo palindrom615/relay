@@ -1154,6 +1154,69 @@ pub(crate) fn write_kotlin_schema_types_section(
     let mut input_object_types = InputObjectTypes::default();
     let mut custom_scalars = CustomScalarsImports::default();
 
+    // RelayPossibleTypes: abstract type -> concrete possible types,
+    // derived from the schema (adapter parity). register() feeds the
+    // runtime PossibleTypesRegistry for inline fragments whose AST
+    // carries neither an abstractKey value nor possibleTypes.
+    {
+        let schema = typegen_context.schema;
+        let mut possible: Vec<(String, Vec<String>)> = Vec::new();
+        let mut name_collision = false;
+        for (name, type_) in schema.get_type_map() {
+            if name.lookup() == "RelayPossibleTypes"
+                && matches!(type_, Type::Enum(_) | Type::InputObject(_))
+            {
+                name_collision = true;
+            }
+            let object_ids: Vec<_> = match type_ {
+                Type::Interface(id) => schema.interface(*id).implementing_objects.clone(),
+                Type::Union(id) => schema.union(*id).members.clone(),
+                _ => continue,
+            };
+            let mut concretes: Vec<String> = object_ids
+                .into_iter()
+                .map(|id| schema.get_type_name(Type::Object(id)).lookup().to_string())
+                .collect();
+            concretes.sort();
+            concretes.dedup();
+            possible.push((name.lookup().to_string(), concretes));
+        }
+        possible.sort();
+        if name_collision {
+            writeln!(
+                writer,
+                "// RelayPossibleTypes omitted: schema declares an enum/input named RelayPossibleTypes"
+            )?;
+            writeln!(writer)?;
+        } else if !possible.is_empty() {
+            writeln!(
+                writer,
+                "/** Abstract type -> concrete possible types, derived from the schema. */"
+            )?;
+            writeln!(writer, "public object RelayPossibleTypes {{")?;
+            writeln!(
+                writer,
+                "    public val map: Map<String, Set<String>> = mapOf("
+            )?;
+            for (abstract_type, concretes) in &possible {
+                let set = concretes
+                    .iter()
+                    .map(|c| format!("\"{c}\""))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                writeln!(writer, "        \"{abstract_type}\" to setOf({set}),")?;
+            }
+            writeln!(writer, "    )")?;
+            writeln!(writer)?;
+            writeln!(
+                writer,
+                "    public fun register(): Unit = PossibleTypesRegistry.registerAll(map)"
+            )?;
+            writeln!(writer, "}}")?;
+            writeln!(writer)?;
+        }
+    }
+
     // Register every input object (transform_input_type records the
     // definition and, transitively, referenced enums/inputs).
     let mut input_ids: Vec<_> = typegen_context

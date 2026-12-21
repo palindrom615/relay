@@ -12,8 +12,12 @@ use std::ops::Deref;
 
 use intern::Lookup;
 use intern::string_key::StringKey;
+use relay_config::CustomType;
 use relay_config::TypegenConfig;
 use relay_config::TypegenLanguage;
+use schema::SDLSchema;
+use schema::Schema;
+use schema::Type;
 
 use crate::FUTURE_ENUM_VALUE;
 use crate::KEY_FRAGMENT_SPREADS;
@@ -21,7 +25,9 @@ use crate::KEY_FRAGMENT_TYPE;
 use crate::KEY_TYPENAME;
 use crate::flow::FlowPrinter;
 use crate::javascript::JavaScriptPrinter;
+use crate::kotlin::KotlinContext;
 use crate::kotlin::KotlinPrinter;
+use crate::kotlin::unknown_enum_fallback;
 use crate::typescript::TypeScriptPrinter;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -392,13 +398,58 @@ pub trait Writer: Write {
 pub(crate) fn new_writer_from_config(
     config: &TypegenConfig,
     use_flow_modern_syntax: bool,
+    schema: Option<&SDLSchema>,
 ) -> Box<dyn Writer> {
     match config.language {
         TypegenLanguage::JavaScript => Box::<JavaScriptPrinter>::default(),
         TypegenLanguage::Flow => Box::new(FlowPrinter::new(use_flow_modern_syntax)),
         TypegenLanguage::TypeScript => Box::new(TypeScriptPrinter::new(config)),
-        TypegenLanguage::Kotlin => Box::new(KotlinPrinter::new()),
+        TypegenLanguage::Kotlin => {
+            Box::new(KotlinPrinter::with_context(kotlin_context(config, schema)))
+        }
     }
+}
+
+/// Schema/config facts the Kotlin printer needs that the JS-shaped
+/// typegen AST does not carry (enum vs input vs custom-scalar
+/// identifiers).
+fn kotlin_context(config: &TypegenConfig, schema: Option<&SDLSchema>) -> KotlinContext {
+    let mut context = KotlinContext {
+        compose_immutable: config.kotlin_compose_immutable,
+        ..Default::default()
+    };
+    if let Some(schema) = schema {
+        for (name, type_) in schema.get_type_map() {
+            match type_ {
+                Type::Enum(id) => {
+                    let values: Vec<String> = schema
+                        .enum_(*id)
+                        .values
+                        .iter()
+                        .map(|value| value.value.lookup().to_string())
+                        .collect();
+                    context
+                        .enum_fallbacks
+                        .insert(name.lookup().to_string(), unknown_enum_fallback(&values));
+                    context.enum_names.insert(name.lookup().to_string());
+                }
+                Type::InputObject(_) => {
+                    context.input_names.insert(name.lookup().to_string());
+                }
+                _ => {}
+            }
+        }
+    }
+    for (scalar_name, custom_type) in &config.custom_scalar_types {
+        let kotlin_type = match custom_type {
+            CustomType::Name(name) => name.lookup(),
+            CustomType::Path(import) => import.name.lookup(),
+        };
+        context
+            .custom_scalars
+            .insert(kotlin_type.to_string(), scalar_name.0.lookup().to_string());
+    }
+    context
 }
 
 #[cfg(test)]

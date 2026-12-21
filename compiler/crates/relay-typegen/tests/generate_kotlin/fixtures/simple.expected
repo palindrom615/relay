@@ -15,10 +15,23 @@ public data class LinkedField_Data(
     public val profilePicture: LinkedField_Data_ProfilePicture?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun LinkedField_Data_parse(raw: Map<String, Any?>): LinkedField_Data = LinkedField_Data(
+    name = raw["name"] as? String,
+    profilePicture = (raw["profilePicture"] as? Map<String, Any?>)?.let { LinkedField_Data_ProfilePicture_parse(it) },
+)
+
 public data class LinkedField_Data_ProfilePicture(
     public val height: Int?,
     public val uri: String?,
     public val width: Int?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun LinkedField_Data_ProfilePicture_parse(raw: Map<String, Any?>): LinkedField_Data_ProfilePicture = LinkedField_Data_ProfilePicture(
+    height = (raw["height"] as? Number)?.toInt(),
+    uri = raw["uri"] as? String,
+    width = (raw["width"] as? Number)?.toInt(),
 )
 
 public interface LinkedField_Key : FragmentRef<LinkedField_Data>

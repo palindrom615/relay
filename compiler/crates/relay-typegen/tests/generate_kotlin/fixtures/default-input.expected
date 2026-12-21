@@ -9,16 +9,35 @@ mutation feedbackUnLikeMutation($input: FeedbackUnLikeInput) {
 ==================================== OUTPUT ===================================
 public data class feedbackUnLikeMutation_Variables(
     public val input: FeedbackUnLikeInput? = null,
-)
+) : RelayVariables<feedbackUnLikeMutation> {
+    public override fun toVariablesMap(): Map<String, Any?> = buildMap {
+        (input?.toVariablesMap())?.let { put("input", it) }
+    }
+}
 
 public data class feedbackUnLikeMutation_Data(
     public val feedbackUnLike: feedbackUnLikeMutation_Data_FeedbackUnLike?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun feedbackUnLikeMutation_Data_parse(raw: Map<String, Any?>): feedbackUnLikeMutation_Data = feedbackUnLikeMutation_Data(
+    feedbackUnLike = (raw["feedbackUnLike"] as? Map<String, Any?>)?.let { feedbackUnLikeMutation_Data_FeedbackUnLike_parse(it) },
 )
 
 public data class feedbackUnLikeMutation_Data_FeedbackUnLike(
     public val feedback: feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun feedbackUnLikeMutation_Data_FeedbackUnLike_parse(raw: Map<String, Any?>): feedbackUnLikeMutation_Data_FeedbackUnLike = feedbackUnLikeMutation_Data_FeedbackUnLike(
+    feedback = (raw["feedback"] as? Map<String, Any?>)?.let { feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback_parse(it) },
+)
+
 public data class feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback(
     public val id: String,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback_parse(raw: Map<String, Any?>): feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback = feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback(
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
 )

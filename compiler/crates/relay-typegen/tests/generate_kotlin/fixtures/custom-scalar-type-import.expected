@@ -13,20 +13,44 @@ query Viewer($params: JSON) {
 ==================================== OUTPUT ===================================
 public data class Viewer_Variables(
     public val params: JSON? = null,
-)
+) : RelayVariables<Viewer> {
+    public override fun toVariablesMap(): Map<String, Any?> = buildMap {
+        (params?.toString())?.let { put("params", it) }
+    }
+}
 
 public data class Viewer_Data(
     public val viewer: Viewer_Data_Viewer?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun Viewer_Data_parse(raw: Map<String, Any?>): Viewer_Data = Viewer_Data(
+    viewer = (raw["viewer"] as? Map<String, Any?>)?.let { Viewer_Data_Viewer_parse(it) },
 )
 
 public data class Viewer_Data_Viewer(
     public val actor: Viewer_Data_Viewer_Actor?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun Viewer_Data_Viewer_parse(raw: Map<String, Any?>): Viewer_Data_Viewer = Viewer_Data_Viewer(
+    actor = (raw["actor"] as? Map<String, Any?>)?.let { Viewer_Data_Viewer_Actor_parse(it) },
+)
+
 public data class Viewer_Data_Viewer_Actor(
     public val profilePicture2: Viewer_Data_Viewer_Actor_ProfilePicture2? = null,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun Viewer_Data_Viewer_Actor_parse(raw: Map<String, Any?>): Viewer_Data_Viewer_Actor = Viewer_Data_Viewer_Actor(
+    profilePicture2 = (raw["profilePicture2"] as? Map<String, Any?>)?.let { Viewer_Data_Viewer_Actor_ProfilePicture2_parse(it) },
+)
+
 public data class Viewer_Data_Viewer_Actor_ProfilePicture2(
     public val __typename: String = "Image",
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun Viewer_Data_Viewer_Actor_ProfilePicture2_parse(raw: Map<String, Any?>): Viewer_Data_Viewer_Actor_ProfilePicture2 = Viewer_Data_Viewer_Actor_ProfilePicture2(
+    __typename = (raw["__typename"] as? String) ?: "Image",
 )

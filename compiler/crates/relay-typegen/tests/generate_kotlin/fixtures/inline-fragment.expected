@@ -72,8 +72,20 @@ public data class InlineFragment_Data(
     public val name: String? = null,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragment_Data_parse(raw: Map<String, Any?>): InlineFragment_Data = InlineFragment_Data(
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    message = (raw["message"] as? Map<String, Any?>)?.let { InlineFragment_Data_Message_parse(it) },
+    name = raw["name"] as? String,
+)
+
 public data class InlineFragment_Data_Message(
     public val text: String?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragment_Data_Message_parse(raw: Map<String, Any?>): InlineFragment_Data_Message = InlineFragment_Data_Message(
+    text = raw["text"] as? String,
 )
 
 public interface InlineFragment_Key : FragmentRef<InlineFragment_Data>
@@ -86,6 +98,12 @@ public data class InlineFragmentConditionalID_Data(
     public val name: String? = null,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentConditionalID_Data_parse(raw: Map<String, Any?>): InlineFragmentConditionalID_Data = InlineFragmentConditionalID_Data(
+    id = raw["id"] as? String,
+    name = raw["name"] as? String,
+)
+
 public interface InlineFragmentConditionalID_Key : FragmentRef<InlineFragmentConditionalID_Data>
 
 -------------------------------------------------------------------------------
@@ -95,6 +113,11 @@ public data class InlineFragmentKitchenSink_Data(
     public val actor: InlineFragmentKitchenSink_Data_Actor?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentKitchenSink_Data_parse(raw: Map<String, Any?>): InlineFragmentKitchenSink_Data = InlineFragmentKitchenSink_Data(
+    actor = (raw["actor"] as? Map<String, Any?>)?.let { InlineFragmentKitchenSink_Data_Actor_parse(it) },
+)
+
 public data class InlineFragmentKitchenSink_Data_Actor(
     public val SomeFragment: InlineFragmentKitchenSink_Data_Actor_SomeFragment? = null,
     public val id: String,
@@ -102,14 +125,36 @@ public data class InlineFragmentKitchenSink_Data_Actor(
     public val profilePicture: InlineFragmentKitchenSink_Data_Actor_ProfilePicture?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentKitchenSink_Data_Actor_parse(raw: Map<String, Any?>): InlineFragmentKitchenSink_Data_Actor = InlineFragmentKitchenSink_Data_Actor(
+    SomeFragment = (raw["SomeFragment"] as? Map<String, Any?>)?.let { InlineFragmentKitchenSink_Data_Actor_SomeFragment_parse(it) },
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    name = raw["name"] as? String,
+    profilePicture = (raw["profilePicture"] as? Map<String, Any?>)?.let { InlineFragmentKitchenSink_Data_Actor_ProfilePicture_parse(it) },
+)
+
 public data class InlineFragmentKitchenSink_Data_Actor_SomeFragment(
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : SomeFragment_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentKitchenSink_Data_Actor_SomeFragment_parse(raw: Map<String, Any?>): InlineFragmentKitchenSink_Data_Actor_SomeFragment = InlineFragmentKitchenSink_Data_Actor_SomeFragment(
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) SomeFragment selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) SomeFragment selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public data class InlineFragmentKitchenSink_Data_Actor_ProfilePicture(
     public val height: Int? = null,
     public val uri: String?,
     public val width: Int? = null,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentKitchenSink_Data_Actor_ProfilePicture_parse(raw: Map<String, Any?>): InlineFragmentKitchenSink_Data_Actor_ProfilePicture = InlineFragmentKitchenSink_Data_Actor_ProfilePicture(
+    height = (raw["height"] as? Number)?.toInt(),
+    uri = raw["uri"] as? String,
+    width = (raw["width"] as? Number)?.toInt(),
 )
 
 public interface InlineFragmentKitchenSink_Key : FragmentRef<InlineFragmentKitchenSink_Data>
@@ -122,14 +167,32 @@ public data class InlineFragmentWithOverlappingFields_Data(
     public val name: String? = null,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentWithOverlappingFields_Data_parse(raw: Map<String, Any?>): InlineFragmentWithOverlappingFields_Data = InlineFragmentWithOverlappingFields_Data(
+    hometown = (raw["hometown"] as? Map<String, Any?>)?.let { InlineFragmentWithOverlappingFields_Data_Hometown_parse(it) },
+    name = raw["name"] as? String,
+)
+
 public data class InlineFragmentWithOverlappingFields_Data_Hometown(
     public val id: String,
     public val message: InlineFragmentWithOverlappingFields_Data_Hometown_Message? = null,
     public val name: String?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentWithOverlappingFields_Data_Hometown_parse(raw: Map<String, Any?>): InlineFragmentWithOverlappingFields_Data_Hometown = InlineFragmentWithOverlappingFields_Data_Hometown(
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    message = (raw["message"] as? Map<String, Any?>)?.let { InlineFragmentWithOverlappingFields_Data_Hometown_Message_parse(it) },
+    name = raw["name"] as? String,
+)
+
 public data class InlineFragmentWithOverlappingFields_Data_Hometown_Message(
     public val text: String?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun InlineFragmentWithOverlappingFields_Data_Hometown_Message_parse(raw: Map<String, Any?>): InlineFragmentWithOverlappingFields_Data_Hometown_Message = InlineFragmentWithOverlappingFields_Data_Hometown_Message(
+    text = raw["text"] as? String,
 )
 
 public interface InlineFragmentWithOverlappingFields_Key : FragmentRef<InlineFragmentWithOverlappingFields_Data>
@@ -139,6 +202,11 @@ public typealias SomeFragment_FragmentType = SomeFragment_Key
 
 public data class SomeFragment_Data(
     public val __typename: String = "User",
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun SomeFragment_Data_parse(raw: Map<String, Any?>): SomeFragment_Data = SomeFragment_Data(
+    __typename = (raw["__typename"] as? String) ?: "User",
 )
 
 public interface SomeFragment_Key : FragmentRef<SomeFragment_Data>

@@ -1,0 +1,16 @@
+query VariablesConversionQuery($env: Environment, $search: StorySearchInput) {
+  settings(environment: $env) {
+    notifications
+  }
+  me {
+    storySearch(query: $search) {
+      id
+    }
+  }
+}
+
+mutation VariablesConversionMutation($body: CommentBodyInput) {
+  setCommentBody(commentID: "1", body: $body) {
+    id
+  }
+}

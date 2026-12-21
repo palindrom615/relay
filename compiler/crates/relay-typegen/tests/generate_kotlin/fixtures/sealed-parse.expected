@@ -1,0 +1,70 @@
+==================================== INPUT ====================================
+fragment SealedParse on Viewer {
+  actor {
+    __typename
+    ... on Page {
+      id
+      actorCount
+    }
+    ... on User {
+      name
+    }
+  }
+}
+==================================== OUTPUT ===================================
+public typealias SealedParse_FragmentType = SealedParse_Key
+
+public data class SealedParse_Data(
+    public val actor: SealedParse_Data_Actor?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun SealedParse_Data_parse(raw: Map<String, Any?>): SealedParse_Data = SealedParse_Data(
+    actor = (raw["actor"] as? Map<String, Any?>)?.let { SealedParse_Data_Actor_parse(it) },
+)
+
+public sealed interface SealedParse_Data_Actor {
+    public val __typename: String
+}
+
+public data class SealedParse_Data_Actor_AsPage(
+    public override val __typename: String = "Page",
+    public val actorCount: Int?,
+    public val id: String,
+) : SealedParse_Data_Actor
+
+@Suppress("UNCHECKED_CAST")
+public fun SealedParse_Data_Actor_AsPage_parse(raw: Map<String, Any?>): SealedParse_Data_Actor_AsPage = SealedParse_Data_Actor_AsPage(
+    __typename = (raw["__typename"] as? String) ?: "Page",
+    actorCount = (raw["actorCount"] as? Number)?.toInt(),
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+)
+
+public data class SealedParse_Data_Actor_AsUser(
+    public override val __typename: String = "User",
+    public val name: String?,
+) : SealedParse_Data_Actor
+
+@Suppress("UNCHECKED_CAST")
+public fun SealedParse_Data_Actor_AsUser_parse(raw: Map<String, Any?>): SealedParse_Data_Actor_AsUser = SealedParse_Data_Actor_AsUser(
+    __typename = (raw["__typename"] as? String) ?: "User",
+    name = raw["name"] as? String,
+)
+
+public data class SealedParse_Data_Actor_Unknown(
+    public override val __typename: String,
+) : SealedParse_Data_Actor
+
+@Suppress("UNCHECKED_CAST")
+public fun SealedParse_Data_Actor_Unknown_parse(raw: Map<String, Any?>): SealedParse_Data_Actor_Unknown = SealedParse_Data_Actor_Unknown(
+    __typename = (raw["__typename"] as? String) ?: error("Relay field '__typename' was null"),
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun SealedParse_Data_Actor_parse(raw: Map<String, Any?>): SealedParse_Data_Actor = when {
+    raw["__typename"] == "Page" || (raw["__typename"] == null && (raw.containsKey("actorCount") || raw.containsKey("id"))) -> SealedParse_Data_Actor_AsPage_parse(raw)
+    raw["__typename"] == "User" || (raw["__typename"] == null && (raw.containsKey("name"))) -> SealedParse_Data_Actor_AsUser_parse(raw)
+    else -> SealedParse_Data_Actor_Unknown_parse(raw)
+}
+
+public interface SealedParse_Key : FragmentRef<SealedParse_Data>

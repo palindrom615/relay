@@ -1,0 +1,12 @@
+fragment SealedParse on Viewer {
+  actor {
+    __typename
+    ... on Page {
+      id
+      actorCount
+    }
+    ... on User {
+      name
+    }
+  }
+}

@@ -13,6 +13,21 @@ use fixture_tests::test_fixture;
 use generate_kotlin::transform_fixture;
 
 #[tokio::test]
+async fn catch_and_spread() {
+    let input = include_str!("generate_kotlin/fixtures/catch-and-spread.graphql");
+    let expected = include_str!("generate_kotlin/fixtures/catch-and-spread.expected");
+    test_fixture(
+        transform_fixture,
+        file!(),
+        "catch-and-spread.graphql",
+        "generate_kotlin/fixtures/catch-and-spread.expected",
+        input,
+        expected,
+    )
+    .await;
+}
+
+#[tokio::test]
 async fn catch_to_null_nested() {
     let input = include_str!("generate_kotlin/fixtures/catch-to-null-nested.graphql");
     let expected = include_str!("generate_kotlin/fixtures/catch-to-null-nested.expected");
@@ -157,6 +172,36 @@ async fn simple() {
         file!(),
         "simple.graphql",
         "generate_kotlin/fixtures/simple.expected",
+        input,
+        expected,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn sealed_parse() {
+    let input = include_str!("generate_kotlin/fixtures/sealed-parse.graphql");
+    let expected = include_str!("generate_kotlin/fixtures/sealed-parse.expected");
+    test_fixture(
+        transform_fixture,
+        file!(),
+        "sealed-parse.graphql",
+        "generate_kotlin/fixtures/sealed-parse.expected",
+        input,
+        expected,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn variables_conversion() {
+    let input = include_str!("generate_kotlin/fixtures/variables-conversion.graphql");
+    let expected = include_str!("generate_kotlin/fixtures/variables-conversion.expected");
+    test_fixture(
+        transform_fixture,
+        file!(),
+        "variables-conversion.graphql",
+        "generate_kotlin/fixtures/variables-conversion.expected",
         input,
         expected,
     )

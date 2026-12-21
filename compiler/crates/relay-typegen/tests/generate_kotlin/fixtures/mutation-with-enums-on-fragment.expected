@@ -31,75 +31,94 @@ public data class CommentCreateMutation_Variables(
     public val first: Int? = null,
     public val input: CommentCreateInput,
     public val orderBy: List<String>? = null,
-)
+) : RelayVariables<CommentCreateMutation> {
+    public override fun toVariablesMap(): Map<String, Any?> = buildMap {
+        (first)?.let { put("first", it) }
+        put("input", input.toVariablesMap())
+        (orderBy?.map { item0 -> item0 })?.let { put("orderBy", it) }
+    }
+}
 
 public data class CommentCreateMutation_Data(
     public val commentCreate: CommentCreateMutation_Data_CommentCreate?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_Data_parse(raw: Map<String, Any?>): CommentCreateMutation_Data = CommentCreateMutation_Data(
+    commentCreate = (raw["commentCreate"] as? Map<String, Any?>)?.let { CommentCreateMutation_Data_CommentCreate_parse(it) },
 )
 
 public data class CommentCreateMutation_Data_CommentCreate(
     public val comment: CommentCreateMutation_Data_CommentCreate_Comment?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_Data_CommentCreate_parse(raw: Map<String, Any?>): CommentCreateMutation_Data_CommentCreate = CommentCreateMutation_Data_CommentCreate(
+    comment = (raw["comment"] as? Map<String, Any?>)?.let { CommentCreateMutation_Data_CommentCreate_Comment_parse(it) },
+)
+
 public data class CommentCreateMutation_Data_CommentCreate_Comment(
     public val friends: CommentCreateMutation_Data_CommentCreate_Comment_Friends?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_Data_CommentCreate_Comment_parse(raw: Map<String, Any?>): CommentCreateMutation_Data_CommentCreate_Comment = CommentCreateMutation_Data_CommentCreate_Comment(
+    friends = (raw["friends"] as? Map<String, Any?>)?.let { CommentCreateMutation_Data_CommentCreate_Comment_Friends_parse(it) },
 )
 
 public data class CommentCreateMutation_Data_CommentCreate_Comment_Friends(
     public val edges: List<CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem?>?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_Data_CommentCreate_Comment_Friends_parse(raw: Map<String, Any?>): CommentCreateMutation_Data_CommentCreate_Comment_Friends = CommentCreateMutation_Data_CommentCreate_Comment_Friends(
+    edges = (raw["edges"] as? List<*>)?.map { item0 -> (item0 as? Map<String, Any?>)?.let { CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_parse(it) } },
+)
+
 public data class CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem(
     public val node: CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_Node?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_parse(raw: Map<String, Any?>): CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem = CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem(
+    node = (raw["node"] as? Map<String, Any?>)?.let { CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_Node_parse(it) },
 )
 
 public data class CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_Node(
     public val __typename: String = "User",
     public val id: String,
-    public val __fragmentSpreads: Set<String>,
+    public override val __id: DataID,
+    public override val __fragments: Map<String, Map<String, Any?>>,
+) : FriendFragment_Key
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_Node_parse(raw: Map<String, Any?>): CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_Node = CommentCreateMutation_Data_CommentCreate_Comment_Friends_EdgesItem_Node(
+    __typename = (raw["__typename"] as? String) ?: "User",
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    __id = (raw["__id"] as? String) ?: error("Relay fragment spread(s) FriendFragment selected but __id is missing in parseData input; pass a reader snapshot (useFragment/useLazyLoadQuery data), not a raw GraphQL response"),
+    __fragments = (raw["__fragments"] as? Map<String, Map<String, Any?>>) ?: error("Relay fragment spread(s) FriendFragment selected but __fragments is missing in parseData input; pass a reader snapshot, not a raw GraphQL response"),
 )
 
 public sealed interface CommentCreateMutation_RawResponse {
     public val commentCreate: CommentCreateMutation_RawResponse_CommentCreate?
 }
 
-public data class CommentCreateMutation_RawResponse_Variant1(
-    public override val commentCreate: CommentCreateMutation_RawResponse_Variant1_CommentCreate?,
-) : CommentCreateMutation_RawResponse
-
 public sealed interface CommentCreateMutation_RawResponse_CommentCreate {
     public val comment: CommentCreateMutation_RawResponse_CommentCreate_Comment?
 }
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1(
-    public override val comment: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment?,
-) : CommentCreateMutation_RawResponse_CommentCreate
 
 public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment {
     public val friends: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends?
     public val id: String
 }
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1(
-    public override val friends: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends?,
-    public override val id: String,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment
-
 public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends {
     public val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem?>?
 }
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends
-
 public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem {
     public val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node?
 }
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem
 
 public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node {
     public val __typename: String
@@ -109,14 +128,6 @@ public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_
     public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2?
 }
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node
-
 public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2 {
     public val test_enums: TestEnums?
 }
@@ -125,1219 +136,95 @@ public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friend
     public override val test_enums: TestEnums?,
 ) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2
 
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1 = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
+    test_enums = (raw["test_enums"] as? String)?.let { TestEnums.safeValueOf(it) },
+)
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2 = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1_parse(raw)
 
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser(
+public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser(
     public override val __typename: String = "User",
     public override val id: String,
     public override val lastName: String?,
     public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node
+    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2?,
+) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node
 
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser(
+    __typename = (raw["__typename"] as? String) ?: "User",
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+    lastName = raw["lastName"] as? String,
+    name = raw["name"] as? String,
+    profilePicture2 = (raw["profilePicture2"] as? Map<String, Any?>)?.let { CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_parse(it) },
+)
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_parse(raw)
 
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
+public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1(
+    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node?,
+) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1 = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1(
+    node = (raw["node"] as? Map<String, Any?>)?.let { CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Node_parse(it) },
+)
 
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node?
-}
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_Variant1_parse(raw)
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem
+public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1(
+    public override val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem?>?,
+) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends
 
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1 = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1(
+    edges = (raw["edges"] as? List<*>)?.map { item0 -> (item0 as? Map<String, Any?>)?.let { CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_EdgesItem_parse(it) } },
+)
 
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends = CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_parse(raw)
+
+public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1(
+    public override val friends: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends?,
     public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment {
-    public val friends: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends?
-    public val id: String
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1(
-    public override val friends: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends?,
-    public override val id: String,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate {
-    public val comment: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1(
-    public override val comment: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment {
-    public val friends: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends?
-    public val id: String
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1(
-    public override val friends: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends?,
-    public override val id: String,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment {
-    public val friends: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends?
-    public val id: String
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1(
-    public override val friends: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends?,
-    public override val id: String,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends {
-    public val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem?>?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1(
-    public override val edges: List<CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem?>?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem {
-    public val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1(
-    public override val node: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Node_AsUser_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node {
-    public val __typename: String
-    public val id: String
-    public val lastName: String?
-    public val name: String?
-    public val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser(
-    public override val __typename: String = "User",
-    public override val id: String,
-    public override val lastName: String?,
-    public override val name: String?,
-    public override val profilePicture2: CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_ProfilePicture2
-
-public sealed interface CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2 {
-    public val test_enums: TestEnums?
-}
-
-public data class CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2_Variant1(
-    public override val test_enums: TestEnums?,
-) : CommentCreateMutation_RawResponse_Variant1_CommentCreate_Variant1_Comment_Variant1_Friends_Variant1_EdgesItem_Variant1_Node_AsUser_ProfilePicture2
+) : CommentCreateMutation_RawResponse_CommentCreate_Comment
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1 = CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1(
+    friends = (raw["friends"] as? Map<String, Any?>)?.let { CommentCreateMutation_RawResponse_CommentCreate_Comment_Friends_parse(it) },
+    id = (raw["id"] as? String) ?: error("Relay field 'id' was null"),
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Comment_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Comment = CommentCreateMutation_RawResponse_CommentCreate_Comment_Variant1_parse(raw)
+
+public data class CommentCreateMutation_RawResponse_CommentCreate_Variant1(
+    public override val comment: CommentCreateMutation_RawResponse_CommentCreate_Comment?,
+) : CommentCreateMutation_RawResponse_CommentCreate
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_Variant1_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate_Variant1 = CommentCreateMutation_RawResponse_CommentCreate_Variant1(
+    comment = (raw["comment"] as? Map<String, Any?>)?.let { CommentCreateMutation_RawResponse_CommentCreate_Comment_parse(it) },
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_CommentCreate_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_CommentCreate = CommentCreateMutation_RawResponse_CommentCreate_Variant1_parse(raw)
+
+public data class CommentCreateMutation_RawResponse_Variant1(
+    public override val commentCreate: CommentCreateMutation_RawResponse_CommentCreate?,
+) : CommentCreateMutation_RawResponse
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_Variant1_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse_Variant1 = CommentCreateMutation_RawResponse_Variant1(
+    commentCreate = (raw["commentCreate"] as? Map<String, Any?>)?.let { CommentCreateMutation_RawResponse_CommentCreate_parse(it) },
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun CommentCreateMutation_RawResponse_parse(raw: Map<String, Any?>): CommentCreateMutation_RawResponse = CommentCreateMutation_RawResponse_Variant1_parse(raw)
 
 -------------------------------------------------------------------------------
 public typealias FriendFragment_FragmentType = FriendFragment_Key
@@ -1348,8 +235,20 @@ public data class FriendFragment_Data(
     public val profilePicture2: FriendFragment_Data_ProfilePicture2?,
 )
 
+@Suppress("UNCHECKED_CAST")
+public fun FriendFragment_Data_parse(raw: Map<String, Any?>): FriendFragment_Data = FriendFragment_Data(
+    lastName = raw["lastName"] as? String,
+    name = raw["name"] as? String,
+    profilePicture2 = (raw["profilePicture2"] as? Map<String, Any?>)?.let { FriendFragment_Data_ProfilePicture2_parse(it) },
+)
+
 public data class FriendFragment_Data_ProfilePicture2(
     public val test_enums: TestEnums?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun FriendFragment_Data_ProfilePicture2_parse(raw: Map<String, Any?>): FriendFragment_Data_ProfilePicture2 = FriendFragment_Data_ProfilePicture2(
+    test_enums = (raw["test_enums"] as? String)?.let { TestEnums.safeValueOf(it) },
 )
 
 public interface FriendFragment_Key : FragmentRef<FriendFragment_Data>

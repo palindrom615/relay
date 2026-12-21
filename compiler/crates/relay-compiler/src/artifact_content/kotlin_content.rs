@@ -10,22 +10,40 @@
 //!
 //! A Kotlin artifact is a `.graphql.kt` file containing:
 //! - the typegen types section rendered by the Kotlin printer
-//!   (`Foo_Data`, `Foo_Variables`, `Foo_Key`, enums, input objects)
+//!   (`Foo_Data`, `Foo_Variables`, `Foo_Key`, `Foo_Data_parse`, enums,
+//!   input objects)
 //! - an artifact object named after the definition carrying the runtime
-//!   node as strict JSON (`nodeJson`) plus the source `hash`
+//!   node as strict JSON (`nodeJson`) plus the source `hash`, and
+//!   implementing the jetpack-compose-relay runtime contract:
+//!   operations implement `RelayQuery<Foo_Data>` / `RelayMutation<...>`
+//!   / `RelaySubscription<...>` with
+//!   `override val request: ConcreteRequest by lazy {
+//!   RelayArtifactJson.parseRequest(nodeJson) }` and `parseData`
+//!   delegating to `Foo_Data_parse`; fragments implement
+//!   `RelayFragment<Foo_Key, Foo_Data>` with
+//!   `RelayArtifactJson.parseFragment(nodeJson)`.
 //!
 //! The node JSON is the same reader/normalization AST the JS artifact
 //! embeds as an object literal, rendered by
 //! `relay_codegen::Printer::print_*_json`. The Kotlin runtime parses it
-//! once at startup; JS-only primitives appear as explicit marker objects
-//! (`__graphqlModule`, `__jsModule`, ...) documented in relay-codegen.
+//! once (lazily, on first `request`/`fragment` access); JS-only
+//! primitives appear as explicit marker objects (`__graphqlModule`,
+//! `__jsModule`, ...) documented in relay-codegen.
 //!
 //! Naming: operation/fragment objects keep the definition name (matching
 //! jetpack-compose-relay's adapter output). Split operations, updatable
 //! queries, preloadable parameters, and the resolvers schema get suffixed
 //! object names (`<Name>Operation`, `<Name>Updatable`, `<Name>Parameters`,
 //! `RelayResolversSchema`) because their type exports already use the
-//! plain definition name.
+//! plain definition name. Those objects additionally carry a lazily
+//! parsed accessor (`operation` / `fragment` / `parameters`) via the
+//! matching `RelayArtifactJson` entry point; the resolvers schema
+//! object carries `nodeJson` only (no runtime accessor yet).
+//! `@refetchable` fragments implement `RelayRefetchableFragment` (or
+//! `RelayPaginationFragment` when `@connection` metadata is present),
+//! with `refetchQuery` referencing the generated refetch operation
+//! object and `paginationMetadata` derived by the runtime parser from
+//! the fragment metadata, exactly as the adapter's literal was.
 
 use std::fmt::Error as FmtError;
 use std::fmt::Write;
@@ -34,6 +52,7 @@ use std::sync::Arc;
 use graphql_ir::FragmentDefinition;
 use graphql_ir::FragmentDefinitionName;
 use graphql_ir::OperationDefinition;
+use graphql_syntax::OperationKind;
 use intern::Lookup;
 use relay_codegen::Printer;
 use relay_codegen::QueryID;
@@ -52,12 +71,98 @@ use super::content_section::GenericSection;
 use crate::config::Config;
 use crate::config::ProjectConfig;
 
-fn kotlin_header(
+/// Runtime types the generated body may reference, with their imports.
+/// Imports are emitted only for tokens actually present in the body
+/// (the `nodeJson` payload is excluded from the scan).
+const RUNTIME_IMPORTS: &[(&str, &str)] = &[
+    (
+        "ConcreteRequest",
+        "io.relaykotlin.runtime.query.ConcreteRequest",
+    ),
+    ("DataID", "io.relaykotlin.runtime.store.DataID"),
+    ("FragmentRef", "io.relaykotlin.runtime.query.FragmentRef"),
+    (
+        "ReaderFragment",
+        "io.relaykotlin.runtime.query.ReaderFragment",
+    ),
+    (
+        "RelayArtifactJson",
+        "io.relaykotlin.runtime.query.RelayArtifactJson",
+    ),
+    (
+        "RelayFragment",
+        "io.relaykotlin.runtime.query.RelayFragment",
+    ),
+    (
+        "RelayMutation",
+        "io.relaykotlin.runtime.query.RelayMutation",
+    ),
+    ("RelayQuery", "io.relaykotlin.runtime.query.RelayQuery"),
+    ("RelayResult", "io.relaykotlin.runtime.query.RelayResult"),
+    (
+        "RelaySubscription",
+        "io.relaykotlin.runtime.query.RelaySubscription",
+    ),
+    (
+        "RelayVariables",
+        "io.relaykotlin.runtime.query.RelayVariables",
+    ),
+    (
+        "NormalizationOperation",
+        "io.relaykotlin.runtime.query.NormalizationOperation",
+    ),
+    (
+        "PaginationMetadata",
+        "io.relaykotlin.runtime.query.PaginationMetadata",
+    ),
+    (
+        "PossibleTypesRegistry",
+        "io.relaykotlin.runtime.query.PossibleTypesRegistry",
+    ),
+    (
+        "RelayPaginationFragment",
+        "io.relaykotlin.runtime.query.RelayPaginationFragment",
+    ),
+    (
+        "RelayRefetchableFragment",
+        "io.relaykotlin.runtime.query.RelayRefetchableFragment",
+    ),
+    (
+        "RequestParameters",
+        "io.relaykotlin.runtime.query.RequestParameters",
+    ),
+];
+
+fn contains_token(body: &str, token: &str) -> bool {
+    let bytes = body.as_bytes();
+    let mut start = 0;
+    while let Some(pos) = body[start..].find(token) {
+        let pos = start + pos;
+        let before_ok =
+            pos == 0 || !(bytes[pos - 1].is_ascii_alphanumeric() || bytes[pos - 1] == b'_');
+        let end = pos + token.len();
+        let after_ok =
+            end >= bytes.len() || !(bytes[end].is_ascii_alphanumeric() || bytes[end] == b'_');
+        if before_ok && after_ok {
+            return true;
+        }
+        start = pos + token.len();
+    }
+    false
+}
+
+/// Assemble docblock + package/imports header + body sections. The
+/// header imports are derived from `scan_body` (types section plus
+/// artifact-object declaration/members, excluding the node JSON).
+#[allow(clippy::too_many_arguments)]
+fn assemble(
     config: &Config,
     project_config: &ProjectConfig,
     artifact_name: intern::string_key::StringKey,
     extra_annotations: Vec<String>,
-) -> Result<ContentSections, FmtError> {
+    scan_body: &str,
+    body_sections: Vec<String>,
+) -> Result<Vec<u8>, FmtError> {
     let mut sections = ContentSections::default();
     sections.push(ContentSection::Docblock(generate_docblock_section(
         config,
@@ -65,15 +170,28 @@ fn kotlin_header(
         extra_annotations,
         artifact_name,
     )?));
-    let mut section = GenericSection::default();
+    let mut header = GenericSection::default();
     if let Some(package) = &project_config.typegen_config.kotlin_package {
-        writeln!(section, "package {package}")?;
-        writeln!(section)?;
+        writeln!(header, "package {package}")?;
+        writeln!(header)?;
     }
-    writeln!(section, "import io.relaykotlin.runtime.query.FragmentRef")?;
-    writeln!(section, "import io.relaykotlin.runtime.query.RelayResult")?;
-    sections.push(ContentSection::Generic(section));
-    Ok(sections)
+    let mut wrote_import = false;
+    for (token, import) in RUNTIME_IMPORTS {
+        if contains_token(scan_body, token) {
+            writeln!(header, "import {import}")?;
+            wrote_import = true;
+        }
+    }
+    if wrote_import {
+        writeln!(header)?;
+    }
+    sections.push(ContentSection::Generic(header));
+    for body in body_sections {
+        let mut section = GenericSection::default();
+        write!(section, "{body}")?;
+        sections.push(ContentSection::Generic(section));
+    }
+    sections.into_signed_bytes()
 }
 
 /// Embed JSON in a Kotlin raw string, escaping template starts.
@@ -82,23 +200,45 @@ fn kotlin_raw_string(json: &str) -> String {
     format!("\"\"\"{escaped}\"\"\"")
 }
 
+/// Artifact object: `hash` + `nodeJson`, plus an optional runtime
+/// contract supertype and members (parsed request/fragment accessor
+/// and `parseData`). Returns (full section, scan text without JSON).
 fn node_object_section(
     object_name: &str,
     source_hash: Option<&str>,
     node_json: &str,
-) -> Result<GenericSection, FmtError> {
-    let mut section = GenericSection::default();
-    writeln!(section, "public object {object_name} {{")?;
-    if let Some(hash) = source_hash {
-        writeln!(section, "    public const val hash: String = \"{hash}\"")?;
+    supertype: Option<&str>,
+    members: &[String],
+) -> (String, String) {
+    let supertype_suffix = match supertype {
+        Some(supertype) => format!(" : {supertype}"),
+        None => String::new(),
+    };
+    let mut scan = format!("public object {object_name}{supertype_suffix} {{\n");
+    if source_hash.is_some() {
+        scan.push_str("    public const val hash: String\n");
     }
-    writeln!(
-        section,
-        "    public val nodeJson: String = {}",
+    scan.push_str("    public val nodeJson: String\n");
+    for member in members {
+        scan.push_str(member);
+        scan.push('\n');
+    }
+    scan.push_str("}\n");
+
+    let mut section = format!("public object {object_name}{supertype_suffix} {{\n");
+    if let Some(hash) = source_hash {
+        section.push_str(&format!("    public const val hash: String = \"{hash}\"\n"));
+    }
+    section.push_str(&format!(
+        "    public val nodeJson: String = {}\n",
         kotlin_raw_string(node_json)
-    )?;
-    writeln!(section, "}}")?;
-    Ok(section)
+    ));
+    for member in members {
+        section.push_str(member);
+        section.push('\n');
+    }
+    section.push_str("}\n");
+    (section, scan)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -141,42 +281,53 @@ pub fn generate_kotlin_operation(
         Some(QueryID::Persisted { text_hash, .. }) => vec![format!("@relayHash {text_hash}")],
         _ => vec![],
     };
-    let mut sections = kotlin_header(
-        config,
-        project_config,
-        normalization_operation.name.item.0,
-        extra_annotations,
-    )?;
-    if !skip_types {
+    let types = if skip_types {
+        String::new()
+    } else {
         let maybe_provided_variables =
             printer.print_provided_variables(schema, normalization_operation);
-        let mut section = GenericSection::default();
-        write!(
-            section,
-            "{}",
-            generate_operation_type_exports_section(
-                typegen_operation,
-                normalization_operation,
-                schema,
-                project_config,
-                fragment_locations,
-                maybe_provided_variables,
-            )
-        )?;
-        sections.push(ContentSection::Generic(section));
-    }
+        generate_operation_type_exports_section(
+            typegen_operation,
+            normalization_operation,
+            schema,
+            project_config,
+            fragment_locations,
+            maybe_provided_variables,
+        )
+    };
     let node_json = printer.print_request_json(
         schema,
         normalization_operation,
         &operation_fragment,
         request_parameters,
     );
-    sections.push(ContentSection::Generic(node_object_section(
-        normalization_operation.name.item.0.lookup(),
+    let name = normalization_operation.name.item.0.lookup();
+    let contract = match normalization_operation.kind {
+        OperationKind::Query => "RelayQuery",
+        OperationKind::Mutation => "RelayMutation",
+        OperationKind::Subscription => "RelaySubscription",
+    };
+    let (object, object_scan) = node_object_section(
+        name,
         Some(source_hash),
         &node_json,
-    )?));
-    sections.into_signed_bytes()
+        Some(&format!("{contract}<{name}_Data>")),
+        &[
+            "    public override val request: ConcreteRequest by lazy { RelayArtifactJson.parseRequest(nodeJson) }".to_string(),
+            format!(
+                "    public override fun parseData(raw: Map<String, Any?>): {name}_Data = {name}_Data_parse(raw)"
+            ),
+        ],
+    );
+    let scan = format!("{types}{object_scan}");
+    assemble(
+        config,
+        project_config,
+        normalization_operation.name.item.0,
+        extra_annotations,
+        &scan,
+        vec![types, object],
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -191,28 +342,64 @@ pub fn generate_kotlin_fragment(
     skip_types: bool,
     fragment_locations: &FragmentLocations,
 ) -> Result<Vec<u8>, FmtError> {
-    let mut sections = kotlin_header(config, project_config, reader_fragment.name.item.0, vec![])?;
-    if !skip_types {
-        let mut section = GenericSection::default();
-        write!(
-            section,
-            "{}",
-            generate_fragment_type_exports_section(
-                typegen_fragment,
-                schema,
-                project_config,
-                fragment_locations,
-            )
-        )?;
-        sections.push(ContentSection::Generic(section));
-    }
+    let types = if skip_types {
+        String::new()
+    } else {
+        generate_fragment_type_exports_section(
+            typegen_fragment,
+            schema,
+            project_config,
+            fragment_locations,
+        )
+    };
     let node_json = printer.print_fragment_json(schema, reader_fragment);
-    sections.push(ContentSection::Generic(node_object_section(
-        reader_fragment.name.item.0.lookup(),
+    let name = reader_fragment.name.item.0.lookup();
+    let refetchable = relay_transforms::RefetchableMetadata::find(&reader_fragment.directives);
+    let has_connection =
+        relay_transforms::extract_connection_metadata_from_directive(&reader_fragment.directives)
+            .is_some_and(|metadata| !metadata.is_empty());
+    let (contract, mut members) = match &refetchable {
+        Some(metadata) if has_connection => (
+            format!("RelayPaginationFragment<{name}_Key, {name}_Data>"),
+            vec![
+                format!(
+                    "    public override val refetchQuery: RelayQuery<*> = {}",
+                    metadata.operation_name.0.lookup()
+                ),
+                "    public override val paginationMetadata: PaginationMetadata by lazy { RelayArtifactJson.parseFragmentArtifact(nodeJson).refetchMetadata!!.pagination!! }".to_string(),
+            ],
+        ),
+        Some(metadata) => (
+            format!("RelayRefetchableFragment<{name}_Key, {name}_Data>"),
+            vec![format!(
+                "    public override val refetchQuery: RelayQuery<*> = {}",
+                metadata.operation_name.0.lookup()
+            )],
+        ),
+        None => (format!("RelayFragment<{name}_Key, {name}_Data>"), Vec::new()),
+    };
+    members.push(
+        "    public override val fragment: ReaderFragment by lazy { RelayArtifactJson.parseFragment(nodeJson) }".to_string(),
+    );
+    members.push(format!(
+        "    public override fun parseData(raw: Map<String, Any?>): {name}_Data = {name}_Data_parse(raw)"
+    ));
+    let (object, object_scan) = node_object_section(
+        name,
         source_hash.map(|s| s.as_str()),
         &node_json,
-    )?));
-    sections.into_signed_bytes()
+        Some(&contract),
+        &members,
+    );
+    let scan = format!("{types}{object_scan}");
+    assemble(
+        config,
+        project_config,
+        reader_fragment.name.item.0,
+        vec![],
+        &scan,
+        vec![types, object],
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -227,36 +414,35 @@ pub fn generate_kotlin_split_operation(
     fragment_locations: &FragmentLocations,
     no_optional_fields_in_raw_response_type: bool,
 ) -> Result<Vec<u8>, FmtError> {
-    let mut sections = kotlin_header(
+    let types = match typegen_operation {
+        Some(typegen_operation) => generate_split_operation_type_exports_section(
+            typegen_operation,
+            normalization_operation,
+            schema,
+            project_config,
+            fragment_locations,
+            no_optional_fields_in_raw_response_type,
+        ),
+        None => String::new(),
+    };
+    let node_json = printer.print_operation_json(schema, normalization_operation);
+    let object_name = format!("{}Operation", normalization_operation.name.item.0.lookup());
+    let (object, object_scan) = node_object_section(
+        &object_name,
+        source_hash.map(|s| s.as_str()),
+        &node_json,
+        None,
+        &["    public val operation: NormalizationOperation by lazy { RelayArtifactJson.parseSplitOperation(nodeJson) }".to_string()],
+    );
+    let scan = format!("{types}{object_scan}");
+    assemble(
         config,
         project_config,
         normalization_operation.name.item.0,
         vec![],
-    )?;
-    if let Some(typegen_operation) = typegen_operation {
-        let mut section = GenericSection::default();
-        write!(
-            section,
-            "{}",
-            generate_split_operation_type_exports_section(
-                typegen_operation,
-                normalization_operation,
-                schema,
-                project_config,
-                fragment_locations,
-                no_optional_fields_in_raw_response_type,
-            )
-        )?;
-        sections.push(ContentSection::Generic(section));
-    }
-    let node_json = printer.print_operation_json(schema, normalization_operation);
-    let object_name = format!("{}Operation", normalization_operation.name.item.0.lookup());
-    sections.push(ContentSection::Generic(node_object_section(
-        &object_name,
-        source_hash.map(|s| s.as_str()),
-        &node_json,
-    )?));
-    sections.into_signed_bytes()
+        &scan,
+        vec![types, object],
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -279,31 +465,36 @@ pub fn generate_kotlin_updatable_query(
         directives: reader_operation.directives.clone(),
         type_condition: reader_operation.type_,
     };
-    let mut sections = kotlin_header(config, project_config, reader_operation.name.item.0, vec![])?;
-    if !skip_types {
-        let mut section = GenericSection::default();
-        write!(
-            section,
-            "{}",
-            generate_operation_type_exports_section(
-                typegen_operation,
-                reader_operation,
-                schema,
-                project_config,
-                fragment_locations,
-                None,
-            )
-        )?;
-        sections.push(ContentSection::Generic(section));
-    }
+    let types = if skip_types {
+        String::new()
+    } else {
+        generate_operation_type_exports_section(
+            typegen_operation,
+            reader_operation,
+            schema,
+            project_config,
+            fragment_locations,
+            None,
+        )
+    };
     let node_json = printer.print_updatable_query_json(schema, &operation_fragment);
     let object_name = format!("{}Updatable", reader_operation.name.item.0.lookup());
-    sections.push(ContentSection::Generic(node_object_section(
+    let (object, object_scan) = node_object_section(
         &object_name,
         Some(source_hash),
         &node_json,
-    )?));
-    sections.into_signed_bytes()
+        None,
+        &["    public val fragment: ReaderFragment by lazy { RelayArtifactJson.parseUpdatableQuery(nodeJson) }".to_string()],
+    );
+    let scan = format!("{types}{object_scan}");
+    assemble(
+        config,
+        project_config,
+        reader_operation.name.item.0,
+        vec![],
+        &scan,
+        vec![types, object],
+    )
 }
 
 pub fn generate_kotlin_preloadable_query_parameters(
@@ -321,21 +512,24 @@ pub fn generate_kotlin_preloadable_query_parameters(
         QueryID::Persisted { text_hash, .. } => vec![format!("@relayHash {text_hash}")],
         _ => vec![],
     };
-    let mut sections = kotlin_header(
+    let node_json =
+        printer.print_preloadable_request_json(schema, request_parameters, normalization_operation);
+    let object_name = format!("{}Parameters", normalization_operation.name.item.0.lookup());
+    let (object, object_scan) = node_object_section(
+        &object_name,
+        None,
+        &node_json,
+        None,
+        &["    public val parameters: RequestParameters by lazy { RelayArtifactJson.parsePreloadableParameters(nodeJson) }".to_string()],
+    );
+    assemble(
         config,
         project_config,
         normalization_operation.name.item.0,
         extra_annotations,
-    )?;
-    let node_json =
-        printer.print_preloadable_request_json(schema, request_parameters, normalization_operation);
-    let object_name = format!("{}Parameters", normalization_operation.name.item.0.lookup());
-    sections.push(ContentSection::Generic(node_object_section(
-        &object_name,
-        None,
-        &node_json,
-    )?));
-    sections.into_signed_bytes()
+        &object_scan,
+        vec![object],
+    )
 }
 
 pub fn generate_kotlin_resolvers_schema(
@@ -344,19 +538,17 @@ pub fn generate_kotlin_resolvers_schema(
     printer: &mut Printer<'_>,
     schema: &SDLSchema,
 ) -> Result<Vec<u8>, FmtError> {
-    let mut sections = kotlin_header(
+    let node_json = printer.print_resolvers_schema_json(schema);
+    let (object, object_scan) =
+        node_object_section("RelayResolversSchema", None, &node_json, None, &[]);
+    assemble(
         config,
         project_config,
         intern::string_key::StringKey::from(project_config.name),
         vec![],
-    )?;
-    let node_json = printer.print_resolvers_schema_json(schema);
-    sections.push(ContentSection::Generic(node_object_section(
-        "RelayResolversSchema",
-        None,
-        &node_json,
-    )?));
-    sections.into_signed_bytes()
+        &object_scan,
+        vec![object],
+    )
 }
 
 pub fn generate_kotlin_schema_types(
@@ -365,18 +557,13 @@ pub fn generate_kotlin_schema_types(
     schema: &SDLSchema,
     fragment_locations: &FragmentLocations,
 ) -> Result<Vec<u8>, FmtError> {
-    let mut sections = kotlin_header(
+    let types = generate_kotlin_schema_types_section(schema, project_config, fragment_locations);
+    assemble(
         config,
         project_config,
         intern::string_key::StringKey::from(project_config.name),
         vec![],
-    )?;
-    let mut section = GenericSection::default();
-    write!(
-        section,
-        "{}",
-        generate_kotlin_schema_types_section(schema, project_config, fragment_locations)
-    )?;
-    sections.push(ContentSection::Generic(section));
-    sections.into_signed_bytes()
+        &types.clone(),
+        vec![types],
+    )
 }
