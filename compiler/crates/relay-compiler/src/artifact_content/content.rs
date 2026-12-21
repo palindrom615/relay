@@ -467,7 +467,7 @@ pub fn generate_operation(
                     )?;
                 }
             }
-            TypegenLanguage::JavaScript | TypegenLanguage::TypeScript => {
+            TypegenLanguage::JavaScript | TypegenLanguage::TypeScript | TypegenLanguage::Kotlin => {
                 if project_config.typegen_config.eager_es_modules {
                     writeln!(
                         section,
@@ -906,6 +906,9 @@ fn write_variable_value_with_type(
         TypegenLanguage::TypeScript => {
             writeln!(section, "const {variable_name}: {type_} = {value};")
         }
+        TypegenLanguage::Kotlin => {
+            unreachable!("Kotlin artifacts are generated in kotlin_content.rs")
+        }
     }
 }
 
@@ -920,6 +923,7 @@ fn generate_disable_lint_section(language: &TypegenLanguage) -> Result<GenericSe
         TypegenLanguage::Flow | TypegenLanguage::JavaScript => {
             writeln!(section, "/* eslint-disable */")?;
         }
+        TypegenLanguage::Kotlin => {}
     }
     Ok(section)
 }
@@ -927,7 +931,7 @@ fn generate_disable_lint_section(language: &TypegenLanguage) -> Result<GenericSe
 fn generate_use_strict_section(language: &TypegenLanguage) -> Result<GenericSection, FmtError> {
     let mut section = GenericSection::default();
     match language {
-        TypegenLanguage::TypeScript => {}
+        TypegenLanguage::TypeScript | TypegenLanguage::Kotlin => {}
         TypegenLanguage::Flow | TypegenLanguage::JavaScript => {
             writeln!(section, "'use strict';")?;
         }
@@ -943,7 +947,7 @@ fn write_import_type_from(
 ) -> FmtResult {
     let language = &project_config.typegen_config.language;
     match language {
-        TypegenLanguage::JavaScript => Ok(()),
+        TypegenLanguage::JavaScript | TypegenLanguage::Kotlin => Ok(()),
         TypegenLanguage::Flow => writeln!(section, "import type {{ {type_} }} from '{from}';"),
         TypegenLanguage::TypeScript => writeln!(
             section,
@@ -969,7 +973,7 @@ pub fn write_export_generated_node(
         (TypegenLanguage::Flow, None) | (TypegenLanguage::JavaScript, _) => {
             variable_node.to_string()
         }
-        (TypegenLanguage::TypeScript, _) => {
+        (TypegenLanguage::TypeScript | TypegenLanguage::Kotlin, _) => {
             // TODO: Support force_type for TypeScript
             variable_node.to_string()
         }
@@ -1039,6 +1043,9 @@ fn write_source_hash(
             TypegenLanguage::TypeScript => {
                 writeln!(section, "  (node as any).hash = \"{source_hash}\";")?
             }
+            TypegenLanguage::Kotlin => {
+                unreachable!("Kotlin artifacts are generated in kotlin_content.rs")
+            }
         };
         writeln!(section, "}}")?;
     } else {
@@ -1049,6 +1056,9 @@ fn write_source_hash(
             TypegenLanguage::JavaScript => writeln!(section, "node.hash = \"{source_hash}\";")?,
             TypegenLanguage::TypeScript => {
                 writeln!(section, "(node as any).hash = \"{source_hash}\";")?
+            }
+            TypegenLanguage::Kotlin => {
+                unreachable!("Kotlin artifacts are generated in kotlin_content.rs")
             }
         };
     }

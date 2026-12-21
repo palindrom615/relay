@@ -235,7 +235,7 @@ pub(crate) fn write_operation_type_exports_section(
 
     write_enum_definitions(typegen_context, encountered_enums, writer)?;
     write_custom_scalar_imports(custom_scalars, writer)?;
-    write_input_object_types(input_object_types, writer)?;
+    write_input_object_types(typegen_context, input_object_types, writer)?;
 
     let variables_identifier = format!("{}$variables", typegen_operation.name.item.0);
     let variables_identifier_key = variables_identifier.as_str().intern();
@@ -490,7 +490,7 @@ pub(crate) fn write_fragment_type_exports_section(
         .into_iter()
         .map(|(key, val)| (key, val.unwrap_resolved_type()));
 
-    write_input_object_types(input_object_types, writer)?;
+    write_input_object_types(typegen_context, input_object_types, writer)?;
     write_fragment_imports(
         typegen_context,
         Some(fragment_definition.name.item),
@@ -754,6 +754,12 @@ fn write_enum_definitions(
     encountered_enums: EncounteredEnums,
     writer: &mut Box<dyn Writer>,
 ) -> FmtResult {
+    if typegen_context.project_config.typegen_config.language == TypegenLanguage::Kotlin {
+        // Kotlin artifacts share one package; enum/input definitions are
+        // emitted once in RelaySchemaTypes.kt (see
+        // write_kotlin_schema_types_section), not per artifact.
+        return Ok(());
+    }
     let enum_ids = encountered_enums.into_sorted_vec(typegen_context.schema);
     let maybe_suffix = &typegen_context
         .project_config
@@ -846,9 +852,13 @@ fn generate_provided_variables_type(
 }
 
 fn write_input_object_types(
+    typegen_context: &'_ TypegenContext<'_>,
     input_object_types: impl Iterator<Item = (InputObjectName, AST)>,
     writer: &mut Box<dyn Writer>,
 ) -> FmtResult {
+    if typegen_context.project_config.typegen_config.language == TypegenLanguage::Kotlin {
+        return Ok(());
+    }
     for (type_identifier, input_object_type) in input_object_types {
         writer.write_export_type(type_identifier.lookup(), &input_object_type)?;
     }
@@ -882,6 +892,11 @@ pub(crate) fn write_validator_function(
     fragment_definition: &FragmentDefinition,
     writer: &mut Box<dyn Writer>,
 ) -> FmtResult {
+    if typegen_context.project_config.typegen_config.language == TypegenLanguage::Kotlin {
+        // Assignable-fragment validators are JS functions; Kotlin uses
+        // sealed-interface `is` checks instead. No validator emitted.
+        return Ok(());
+    }
     if fragment_definition.type_condition.is_abstract_type() {
         write_abstract_validator_function(
             typegen_context.project_config.typegen_config.language,
@@ -955,7 +970,7 @@ fn write_abstract_validator_function(
 
     let (open_comment, close_comment) = match language {
         TypegenLanguage::Flow | TypegenLanguage::JavaScript => ("/*", "*/"),
-        TypegenLanguage::TypeScript => ("", ""),
+        TypegenLanguage::TypeScript | TypegenLanguage::Kotlin => ("", ""),
     };
 
     write!(
@@ -980,7 +995,7 @@ fn write_abstract_validator_function(
             writer.write(&AST::Any)?;
             write!(writer, "{}) ", &close_comment)?;
         }
-        TypegenLanguage::TypeScript => {
+        TypegenLanguage::TypeScript | TypegenLanguage::Kotlin => {
             write!(writer, "value ")?;
         }
     }
@@ -1055,7 +1070,7 @@ fn write_concrete_validator_function(
     let typegen_language = typegen_context.project_config.typegen_config.language;
     let (open_comment, close_comment) = match typegen_language {
         TypegenLanguage::Flow | TypegenLanguage::JavaScript => ("/*", "*/"),
-        TypegenLanguage::TypeScript => ("", ""),
+        TypegenLanguage::TypeScript | TypegenLanguage::Kotlin => ("", ""),
     };
 
     write!(
@@ -1080,7 +1095,7 @@ fn write_concrete_validator_function(
             writer.write(&AST::Any)?;
             write!(writer, "{}) ", &close_comment)?;
         }
-        TypegenLanguage::TypeScript => {
+        TypegenLanguage::TypeScript | TypegenLanguage::Kotlin => {
             write!(writer, "value ")?;
         }
     }
@@ -1121,5 +1136,110 @@ fn write_custom_scalar_imports(
         writer.write_import_type(&[name.lookup()], path.to_str().unwrap())?
     }
 
+    Ok(())
+}
+
+/// Kotlin only: every enum and input object in the schema, emitted once
+/// into RelaySchemaTypes.kt. Per-artifact sections skip these definitions
+/// (see write_enum_definitions / write_input_object_types) because Kotlin
+/// artifacts share one package and would otherwise redeclare them.
+pub(crate) fn write_kotlin_schema_types_section(
+    typegen_context: &'_ TypegenContext<'_>,
+    writer: &mut Box<dyn Writer>,
+) -> FmtResult {
+    use schema::Type;
+    use schema::TypeReference;
+
+    let mut encountered_enums = EncounteredEnums::default();
+    let mut input_object_types = InputObjectTypes::default();
+    let mut custom_scalars = CustomScalarsImports::default();
+
+    // Register every input object (transform_input_type records the
+    // definition and, transitively, referenced enums/inputs).
+    let mut input_ids: Vec<_> = typegen_context
+        .schema
+        .get_type_map()
+        .filter_map(|(_, type_)| match type_ {
+            Type::InputObject(id) => Some(*id),
+            _ => None,
+        })
+        .collect();
+    input_ids.sort_by_key(|id| typegen_context.schema.input_object(*id).name.item.0);
+    for id in input_ids {
+        transform_input_type(
+            typegen_context,
+            &TypeReference::Named(Type::InputObject(id)),
+            &mut input_object_types,
+            &mut encountered_enums,
+            &mut custom_scalars,
+        );
+    }
+    // Every enum in the schema, not only input-referenced ones.
+    for (_, type_) in typegen_context.schema.get_type_map() {
+        if let Type::Enum(id) = type_ {
+            encountered_enums.0.insert(*id);
+        }
+    }
+
+    // Bypass the Kotlin skip in write_enum_definitions by writing the
+    // definitions directly here.
+    let enum_ids = encountered_enums.into_sorted_vec(typegen_context.schema);
+    for enum_id in enum_ids {
+        let enum_type = typegen_context.schema.enum_(enum_id);
+        let mut members: Vec<AST> = enum_type
+            .values
+            .iter()
+            .map(|enum_value| AST::StringLiteral(crate::writer::StringLiteral(enum_value.value)))
+            .collect();
+        if !(enum_type.is_extension
+            || typegen_context
+                .project_config
+                .typegen_config
+                .no_future_proof_enums)
+        {
+            members.push(AST::StringLiteral(crate::writer::StringLiteral(
+                *FUTURE_ENUM_VALUE,
+            )));
+        }
+        writer.write_export_type(
+            enum_type.name.item.lookup(),
+            &AST::Union(crate::writer::SortedASTList::new(members)),
+        )?;
+    }
+
+    // Relay Resolver model types (client-schema extension objects) are
+    // referenced by name in generated types but have no schema-derived
+    // Kotlin shape yet; alias them to the raw record map the runtime
+    // passes to resolvers. Typed ResolverData generation is follow-up.
+    let mut model_types: Vec<String> = typegen_context
+        .schema
+        .get_type_map()
+        .filter_map(|(_, type_)| match type_ {
+            Type::Object(id) => {
+                let object = typegen_context.schema.object(*id);
+                if object.is_extension {
+                    Some(object.name.item.0.lookup().to_string())
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        })
+        .collect();
+    model_types.sort();
+    model_types.dedup();
+    for model_type in model_types {
+        writeln!(writer, "public typealias {model_type} = Map<String, Any?>")?;
+        writeln!(writer)?;
+    }
+
+    let mut input_object_types: Vec<_> = input_object_types
+        .into_iter()
+        .map(|(key, val)| (key, val.unwrap_resolved_type()))
+        .collect();
+    input_object_types.sort_by_key(|(key, _)| key.0);
+    for (type_identifier, input_object_type) in input_object_types {
+        writer.write_export_type(type_identifier.lookup(), &input_object_type)?;
+    }
     Ok(())
 }

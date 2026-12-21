@@ -1,0 +1,156 @@
+==================================== INPUT ====================================
+fragment FragmentSpread on Node {
+  id
+  ...OtherFragment
+  justFrag: profilePicture {
+    ...PictureFragment
+  }
+  fragAndField: profilePicture {
+    uri
+    ...PictureFragment
+  }
+  ... on User {
+    ...UserFrag1 @alias
+    ...UserFrag2 @alias
+  }
+}
+
+fragment ConcreateTypes on Viewer {
+  actor {
+    __typename
+    ... on Page {
+      id
+      ...PageFragment @alias
+    }
+    ... on User {
+      name
+    }
+  }
+}
+
+fragment PictureFragment on Image {
+  __typename
+}
+
+fragment OtherFragment on Node {
+  __typename
+}
+
+fragment PageFragment on Page {
+  __typename
+}
+
+fragment UserFrag1 on User {
+  __typename
+}
+
+fragment UserFrag2 on User {
+  __typename
+}
+==================================== OUTPUT ===================================
+public typealias ConcreateTypes_FragmentType = ConcreateTypes_Key
+
+public data class ConcreateTypes_Data(
+    public val actor: ConcreateTypes_Data_Actor?,
+)
+
+public sealed interface ConcreateTypes_Data_Actor {
+    public val __typename: String
+}
+
+public data class ConcreateTypes_Data_Actor_AsPage(
+    public override val __typename: String = "Page",
+    public val PageFragment: ConcreateTypes_Data_Actor_AsPage_PageFragment?,
+    public val id: String,
+) : ConcreateTypes_Data_Actor
+
+public data class ConcreateTypes_Data_Actor_AsPage_PageFragment(
+    public val __fragmentSpreads: Set<String>,
+)
+
+public data class ConcreateTypes_Data_Actor_AsUser(
+    public override val __typename: String = "User",
+    public val name: String?,
+) : ConcreateTypes_Data_Actor
+
+public data class ConcreateTypes_Data_Actor_Unknown(
+    public override val __typename: String,
+) : ConcreateTypes_Data_Actor
+
+public interface ConcreateTypes_Key : FragmentRef<ConcreateTypes_Data>
+
+-------------------------------------------------------------------------------
+public typealias FragmentSpread_FragmentType = FragmentSpread_Key
+
+public data class FragmentSpread_Data(
+    public val UserFrag1: FragmentSpread_Data_UserFrag1? = null,
+    public val UserFrag2: FragmentSpread_Data_UserFrag2? = null,
+    public val fragAndField: FragmentSpread_Data_FragAndField?,
+    public val id: String,
+    public val justFrag: FragmentSpread_Data_JustFrag?,
+    public val __fragmentSpreads: Set<String>,
+)
+
+public data class FragmentSpread_Data_UserFrag1(
+    public val __fragmentSpreads: Set<String>,
+)
+
+public data class FragmentSpread_Data_UserFrag2(
+    public val __fragmentSpreads: Set<String>,
+)
+
+public data class FragmentSpread_Data_FragAndField(
+    public val uri: String?,
+    public val __fragmentSpreads: Set<String>,
+)
+
+public data class FragmentSpread_Data_JustFrag(
+    public val __fragmentSpreads: Set<String>,
+)
+
+public interface FragmentSpread_Key : FragmentRef<FragmentSpread_Data>
+
+-------------------------------------------------------------------------------
+public typealias OtherFragment_FragmentType = OtherFragment_Key
+
+public data class OtherFragment_Data(
+    public val __typename: String,
+)
+
+public interface OtherFragment_Key : FragmentRef<OtherFragment_Data>
+
+-------------------------------------------------------------------------------
+public typealias PageFragment_FragmentType = PageFragment_Key
+
+public data class PageFragment_Data(
+    public val __typename: String = "Page",
+)
+
+public interface PageFragment_Key : FragmentRef<PageFragment_Data>
+
+-------------------------------------------------------------------------------
+public typealias PictureFragment_FragmentType = PictureFragment_Key
+
+public data class PictureFragment_Data(
+    public val __typename: String = "Image",
+)
+
+public interface PictureFragment_Key : FragmentRef<PictureFragment_Data>
+
+-------------------------------------------------------------------------------
+public typealias UserFrag1_FragmentType = UserFrag1_Key
+
+public data class UserFrag1_Data(
+    public val __typename: String = "User",
+)
+
+public interface UserFrag1_Key : FragmentRef<UserFrag1_Data>
+
+-------------------------------------------------------------------------------
+public typealias UserFrag2_FragmentType = UserFrag2_Key
+
+public data class UserFrag2_Data(
+    public val __typename: String = "User",
+)
+
+public interface UserFrag2_Key : FragmentRef<UserFrag2_Data>

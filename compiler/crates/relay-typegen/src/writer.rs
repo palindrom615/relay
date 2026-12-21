@@ -21,6 +21,7 @@ use crate::KEY_FRAGMENT_TYPE;
 use crate::KEY_TYPENAME;
 use crate::flow::FlowPrinter;
 use crate::javascript::JavaScriptPrinter;
+use crate::kotlin::KotlinPrinter;
 use crate::typescript::TypeScriptPrinter;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -396,6 +397,7 @@ pub(crate) fn new_writer_from_config(
         TypegenLanguage::JavaScript => Box::<JavaScriptPrinter>::default(),
         TypegenLanguage::Flow => Box::new(FlowPrinter::new(use_flow_modern_syntax)),
         TypegenLanguage::TypeScript => Box::new(TypeScriptPrinter::new(config)),
+        TypegenLanguage::Kotlin => Box::new(KotlinPrinter::new()),
     }
 }
 

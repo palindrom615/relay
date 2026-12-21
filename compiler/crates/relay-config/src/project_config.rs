@@ -527,6 +527,7 @@ impl ProjectConfig {
                 format!("{artifact_file_name}.js")
             }
             TypegenLanguage::TypeScript => format!("{artifact_file_name}.ts"),
+            TypegenLanguage::Kotlin => format!("{artifact_file_name}.kt"),
         };
 
         self.create_path_for_artifact(source_file, filename)

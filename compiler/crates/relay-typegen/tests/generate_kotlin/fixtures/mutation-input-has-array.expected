@@ -1,0 +1,88 @@
+==================================== INPUT ====================================
+mutation InputHasArray($input: UpdateAllSeenStateInput) @raw_response_type {
+  viewerNotificationsUpdateAllSeenState(input: $input) {
+    stories {
+      actorCount
+    }
+  }
+}
+==================================== OUTPUT ===================================
+public data class InputHasArray_Variables(
+    public val input: UpdateAllSeenStateInput? = null,
+)
+
+public data class InputHasArray_Data(
+    public val viewerNotificationsUpdateAllSeenState: InputHasArray_Data_ViewerNotificationsUpdateAllSeenState?,
+)
+
+public data class InputHasArray_Data_ViewerNotificationsUpdateAllSeenState(
+    public val stories: List<InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?,
+)
+
+public data class InputHasArray_Data_ViewerNotificationsUpdateAllSeenState_StoriesItem(
+    public val actorCount: Int?,
+)
+
+public sealed interface InputHasArray_RawResponse {
+    public val viewerNotificationsUpdateAllSeenState: InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState?
+}
+
+public data class InputHasArray_RawResponse_Variant1(
+    public override val viewerNotificationsUpdateAllSeenState: InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState?,
+) : InputHasArray_RawResponse
+
+public sealed interface InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState {
+    public val stories: List<InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?
+}
+
+public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1(
+    public override val stories: List<InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem?>?,
+) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState
+
+public sealed interface InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem {
+    public val actorCount: Int?
+    public val id: String
+}
+
+public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1(
+    public override val actorCount: Int?,
+    public override val id: String,
+) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_StoriesItem
+
+public sealed interface InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem {
+    public val actorCount: Int?
+    public val id: String
+}
+
+public data class InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem_Variant1(
+    public override val actorCount: Int?,
+    public override val id: String,
+) : InputHasArray_RawResponse_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem
+
+public sealed interface InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState {
+    public val stories: List<InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem?>?
+}
+
+public data class InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1(
+    public override val stories: List<InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem?>?,
+) : InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState
+
+public sealed interface InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem {
+    public val actorCount: Int?
+    public val id: String
+}
+
+public data class InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem_Variant1(
+    public override val actorCount: Int?,
+    public override val id: String,
+) : InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_StoriesItem
+
+public sealed interface InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem {
+    public val actorCount: Int?
+    public val id: String
+}
+
+public data class InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem_Variant1(
+    public override val actorCount: Int?,
+    public override val id: String,
+) : InputHasArray_RawResponse_Variant1_ViewerNotificationsUpdateAllSeenState_Variant1_StoriesItem

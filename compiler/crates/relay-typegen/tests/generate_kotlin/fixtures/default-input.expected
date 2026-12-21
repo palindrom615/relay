@@ -1,0 +1,24 @@
+==================================== INPUT ====================================
+mutation feedbackUnLikeMutation($input: FeedbackUnLikeInput) {
+  feedbackUnLike(input: $input) {
+    feedback {
+      id
+    }
+  }
+}
+==================================== OUTPUT ===================================
+public data class feedbackUnLikeMutation_Variables(
+    public val input: FeedbackUnLikeInput? = null,
+)
+
+public data class feedbackUnLikeMutation_Data(
+    public val feedbackUnLike: feedbackUnLikeMutation_Data_FeedbackUnLike?,
+)
+
+public data class feedbackUnLikeMutation_Data_FeedbackUnLike(
+    public val feedback: feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback?,
+)
+
+public data class feedbackUnLikeMutation_Data_FeedbackUnLike_Feedback(
+    public val id: String,
+)

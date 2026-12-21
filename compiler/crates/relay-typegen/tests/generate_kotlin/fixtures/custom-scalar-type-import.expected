@@ -1,0 +1,32 @@
+==================================== INPUT ====================================
+query Viewer($params: JSON) {
+  viewer {
+    actor {
+      ... on User {
+        profilePicture2(additionalParameters: $params) {
+          __typename
+        }
+      }
+    }
+  }
+}
+==================================== OUTPUT ===================================
+public data class Viewer_Variables(
+    public val params: JSON? = null,
+)
+
+public data class Viewer_Data(
+    public val viewer: Viewer_Data_Viewer?,
+)
+
+public data class Viewer_Data_Viewer(
+    public val actor: Viewer_Data_Viewer_Actor?,
+)
+
+public data class Viewer_Data_Viewer_Actor(
+    public val profilePicture2: Viewer_Data_Viewer_Actor_ProfilePicture2? = null,
+)
+
+public data class Viewer_Data_Viewer_Actor_ProfilePicture2(
+    public val __typename: String = "Image",
+)

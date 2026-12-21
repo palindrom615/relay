@@ -1,0 +1,18 @@
+==================================== INPUT ====================================
+query FooQuery {
+  me {
+    firstName
+    lastName @catch(to: NULL)
+  }
+}
+==================================== OUTPUT ===================================
+public class FooQuery_Variables
+
+public data class FooQuery_Data(
+    public val me: FooQuery_Data_Me?,
+)
+
+public data class FooQuery_Data_Me(
+    public val firstName: String?,
+    public val lastName: String?,
+)

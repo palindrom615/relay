@@ -318,6 +318,18 @@ impl FileCategorizer {
                 Ok(FileGroup::Extension { project_set })
             } else if let Some(project_set) = self.schema_dir_mapping.find(path) {
                 Ok(FileGroup::Schema { project_set })
+            } else if let Some(project_set) = self.source_mapping.find(path)
+                && project_set.iter().all(|project_name| {
+                    self.source_language.get(project_name) == Some(&TypegenLanguage::Kotlin)
+                })
+            {
+                // Standalone .graphql executable documents are a Kotlin
+                // project input: the whole file is one GraphQL source.
+                let filtered = filter_projects_for_path(config, path, project_set);
+                match filtered {
+                    Some(project_set) => Ok(FileGroup::Source { project_set }),
+                    None => Ok(FileGroup::Ignore),
+                }
             } else {
                 Err(Cow::Borrowed(
                     "Expected *.graphql/*.gql file to be either a schema or extension.",
@@ -405,7 +417,12 @@ fn in_relative_generated_dir(default_generated_dir: &OsStr, path: &Path) -> bool
 }
 
 fn is_source_code_extension(extension: &OsStr) -> bool {
-    extension == "js" || extension == "jsx" || extension == "ts" || extension == "tsx"
+    extension == "js"
+        || extension == "jsx"
+        || extension == "ts"
+        || extension == "tsx"
+        || extension == "kt"
+        || extension == "kts"
 }
 
 fn is_schema_extension(extension: &OsStr) -> bool {
@@ -419,6 +436,10 @@ fn is_extra_extensions(extension: &OsStr) -> bool {
 fn is_valid_source_code_extension(typegen_language: &TypegenLanguage, extension: &OsStr) -> bool {
     match typegen_language {
         TypegenLanguage::TypeScript => is_source_code_extension(extension),
+        // Kotlin projects may keep documents in .js/.ts graphql literals,
+        // in .kt graphql(\"\"\"...\"\"\") literals, or as standalone
+        // .graphql document files (handled in `categorize`).
+        TypegenLanguage::Kotlin => is_source_code_extension(extension),
         TypegenLanguage::Flow | TypegenLanguage::JavaScript => {
             extension == "js" || extension == "jsx"
         }

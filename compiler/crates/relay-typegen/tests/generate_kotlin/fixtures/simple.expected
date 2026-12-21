@@ -1,0 +1,24 @@
+==================================== INPUT ====================================
+fragment LinkedField on User {
+  name
+  profilePicture {
+    uri
+    width
+    height
+  }
+}
+==================================== OUTPUT ===================================
+public typealias LinkedField_FragmentType = LinkedField_Key
+
+public data class LinkedField_Data(
+    public val name: String?,
+    public val profilePicture: LinkedField_Data_ProfilePicture?,
+)
+
+public data class LinkedField_Data_ProfilePicture(
+    public val height: Int?,
+    public val uri: String?,
+    public val width: Int?,
+)
+
+public interface LinkedField_Key : FragmentRef<LinkedField_Data>

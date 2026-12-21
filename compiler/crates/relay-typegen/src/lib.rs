@@ -11,6 +11,7 @@
 
 mod flow;
 mod javascript;
+mod kotlin;
 mod type_selection;
 mod typegen_state;
 mod typescript;
@@ -35,6 +36,7 @@ use schema::SDLSchema;
 pub use typegen_state::FragmentLocations;
 pub use write::has_raw_response_type_directive;
 use write::write_fragment_type_exports_section;
+use write::write_kotlin_schema_types_section;
 use write::write_operation_type_exports_section;
 use write::write_split_operation_type_exports_section;
 use write::write_validator_function;
@@ -194,7 +196,10 @@ pub fn generate_named_validator_export(
     write_validator_function(&typegen_context, fragment_definition, &mut writer).unwrap();
     let validator_function_body = writer.into_string();
 
-    if project_config.typegen_config.eager_es_modules {
+    if project_config.typegen_config.language == TypegenLanguage::Kotlin {
+        // No validator function is emitted for Kotlin (see write.rs).
+        validator_function_body
+    } else if project_config.typegen_config.eager_es_modules {
         format!("export {validator_function_body}")
     } else {
         format!("module.exports.{VALIDATOR_EXPORT_NAME} = {validator_function_body};")
@@ -326,4 +331,27 @@ struct TypegenOptions {
     no_optional_fields_in_raw_response_type: bool,
     // Some extra artifacts require special type generation
     is_extra_artifact_branch_module: bool,
+}
+
+/// Kotlin only: enum + input object definitions for the whole schema,
+/// emitted once into RelaySchemaTypes.kt.
+pub fn generate_kotlin_schema_types_section(
+    schema: &SDLSchema,
+    project_config: &ProjectConfig,
+    fragment_locations: &FragmentLocations,
+) -> String {
+    let typegen_context = TypegenContext::new(
+        schema,
+        project_config,
+        false,
+        WithLocation::new(common::Location::generated(), "RelaySchemaTypes".intern()),
+        fragment_locations,
+        TypegenOptions {
+            no_optional_fields_in_raw_response_type: false,
+            is_extra_artifact_branch_module: false,
+        },
+    );
+    let mut writer = new_writer_from_config(&project_config.typegen_config, false);
+    write_kotlin_schema_types_section(&typegen_context, &mut writer).unwrap();
+    writer.into_string()
 }

@@ -188,6 +188,25 @@ pub fn generate_artifacts(
             )
         }))
         .chain(
+            // Kotlin artifacts share one package, so enum/input definitions
+            // are emitted once into RelaySchemaTypes.kt.
+            if project_config.typegen_config.language
+                == relay_typegen::TypegenLanguage::Kotlin
+            {
+                vec![Artifact {
+                    artifact_source_keys: vec![ArtifactSourceKey::Schema()],
+                    path: project_config.create_path_for_artifact(
+                        SourceLocationKey::generated(),
+                        "RelaySchemaTypes.kt".to_string(),
+                    ),
+                    content: ArtifactContent::KotlinSchemaTypes,
+                    source_file: SourceLocationKey::generated(),
+                }]
+            } else {
+                vec![]
+            },
+        )
+        .chain(
             match project_config.resolvers_schema_module {
                 Some(ResolversSchemaModuleConfig { path: Some(ref path) , .. }) =>
                 vec![

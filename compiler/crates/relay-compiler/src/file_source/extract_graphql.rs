@@ -63,6 +63,22 @@ pub fn extract_javascript_features_from_file(
     config: &Config,
 ) -> Result<LocatedJavascriptSourceFeatures> {
     let contents = read_file_to_string(file_source_result, file)?;
+    // Standalone .graphql/.gql document files (Kotlin projects): the whole
+    // file is a single GraphQL source.
+    let is_graphql_document = file
+        .name
+        .extension()
+        .is_some_and(|ext| ext == "graphql" || ext == "gql");
+    if is_graphql_document {
+        return Ok(LocatedJavascriptSourceFeatures {
+            graphql_sources: vec![LocatedGraphQLSource {
+                graphql_source: GraphQLSource::new(contents, 0, 0),
+                index: 0,
+            }],
+            docblock_sources: Vec::new(),
+            full_source: String::new(),
+        });
+    }
     let features = extract_graphql::extract(&contents);
     let mut graphql_sources = Vec::new();
     let mut docblock_sources = Vec::new();

@@ -937,3 +937,295 @@ fn write_constant_value(f: &mut String, builder: &AstBuilder, value: &Primitive)
         Primitive::RelayResolverModel { .. } => panic!("Unexpected RelayResolver"),
     }
 }
+
+/// Strict-JSON rendering of a codegen AST tree, for non-JS artifact
+/// languages (Kotlin). Unlike `JSONPrinter`, the output is parseable JSON:
+/// no dedupe IIFE, no `require`/`import`, no arrow functions. JS-only
+/// primitives map to explicit marker objects so a runtime artifact parser
+/// can reject or resolve them instead of guessing:
+///
+/// - `GraphQLModuleDependency` -> `{"__graphqlModule": "<definition name>"}`
+/// - `JSModuleDependency` -> `{"__jsModule": "<path>", "importName": ...}`
+/// - `DynamicImport` -> `{"__dynamicImport": "<module>"}`
+/// - `PropertyAccessor` -> `{"__propertyAccessor": "<property>"}`
+/// - `RelayResolverModel` -> `{"__relayResolverModel": {...}}`
+/// - `ResolverModuleReference` -> `{"resolverFunctionName": ..., "fieldType": ...}`
+///   (same shape the JS printer emits inline)
+/// - `Variable` -> `{"__variable": "<name>"}`
+/// - `StorageKey` -> the same static storage-key string the JS printer emits
+pub fn print_ast_as_json(builder: &AstBuilder, root_key: AstKey) -> String {
+    let mut result = String::new();
+    write_ast_json(&mut result, builder, root_key, 0);
+    result
+}
+
+fn write_json_string(f: &mut String, value: &str) {
+    f.push('"');
+    for c in value.chars() {
+        match c {
+            '"' => f.push_str("\\\""),
+            '\\' => f.push_str("\\\\"),
+            '\n' => f.push_str("\\n"),
+            '\r' => f.push_str("\\r"),
+            '\t' => f.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                write!(f, "\\u{:04x}", c as u32).unwrap();
+            }
+            c => f.push(c),
+        }
+    }
+    f.push('"');
+}
+
+fn write_ast_json(f: &mut String, builder: &AstBuilder, key: AstKey, indent: usize) {
+    match builder.lookup(key) {
+        Ast::Object(object) => {
+            if object.is_empty() {
+                f.push_str("{}");
+                return;
+            }
+            f.push('{');
+            let mut first = true;
+            for ObjectEntry { key, value } in object {
+                if !first {
+                    f.push(',');
+                }
+                first = false;
+                f.push('\n');
+                print_indentation(f, indent + 1);
+                write_json_string(f, key.lookup());
+                f.push_str(": ");
+                write_primitive_json(f, builder, value, indent + 1);
+            }
+            f.push('\n');
+            print_indentation(f, indent);
+            f.push('}');
+        }
+        Ast::Array(array) => {
+            if array.is_empty() {
+                f.push_str("[]");
+                return;
+            }
+            f.push('[');
+            let mut first = true;
+            for value in array {
+                if !first {
+                    f.push(',');
+                }
+                first = false;
+                f.push('\n');
+                print_indentation(f, indent + 1);
+                write_primitive_json(f, builder, value, indent + 1);
+            }
+            f.push('\n');
+            print_indentation(f, indent);
+            f.push(']');
+        }
+    }
+}
+
+fn write_primitive_json(
+    f: &mut String,
+    builder: &AstBuilder,
+    primitive: &Primitive,
+    indent: usize,
+) {
+    match primitive {
+        Primitive::Null | Primitive::SkippableNull => f.push_str("null"),
+        Primitive::Bool(b) => f.push_str(if *b { "true" } else { "false" }),
+        Primitive::RawString(s) => write_json_string(f, s),
+        Primitive::String(key) => write_json_string(f, key.lookup()),
+        Primitive::Float(value) => write!(f, "{}", value.as_float()).unwrap(),
+        Primitive::Int(value) => write!(f, "{value}").unwrap(),
+        Primitive::Variable(name) => {
+            f.push_str("{\"__variable\": ");
+            write_json_string(f, name.lookup());
+            f.push('}');
+        }
+        Primitive::Key(key) => write_ast_json(f, builder, *key, indent),
+        Primitive::StorageKey(field_name, args_key) => {
+            let mut storage_key = String::new();
+            write_static_storage_key(&mut storage_key, builder, *field_name, *args_key).unwrap();
+            // write_static_storage_key emits a quoted JS string; strip quotes
+            // and re-escape as JSON.
+            let inner = storage_key.trim_matches('"');
+            write_json_string(f, inner);
+        }
+        Primitive::GraphQLModuleDependency(dependency) => {
+            let name = match dependency {
+                GraphQLModuleDependency::Name(name) => match name {
+                    ExecutableDefinitionName::OperationDefinitionName(n) => n.0,
+                    ExecutableDefinitionName::FragmentDefinitionName(n) => n.0,
+                },
+                GraphQLModuleDependency::Path { name, .. } => match name {
+                    ExecutableDefinitionName::OperationDefinitionName(n) => n.0,
+                    ExecutableDefinitionName::FragmentDefinitionName(n) => n.0,
+                },
+            };
+            f.push_str("{\"__graphqlModule\": ");
+            write_json_string(f, name.lookup());
+            f.push('}');
+        }
+        Primitive::JSModuleDependency(JSModuleDependency { path, import_name }) => {
+            f.push_str("{\"__jsModule\": ");
+            write_json_string(f, path.lookup());
+            f.push_str(", \"importName\": ");
+            match import_name {
+                ModuleImportName::Default(name) => write_json_string(f, name.lookup()),
+                ModuleImportName::Named { name, .. } => write_json_string(f, name.lookup()),
+            }
+            f.push('}');
+        }
+        Primitive::ResolverModuleReference(ResolverModuleReference {
+            field_type,
+            resolver_function_name,
+        }) => {
+            let name = match resolver_function_name {
+                ModuleImportName::Default(name) => *name,
+                ModuleImportName::Named { name, .. } => *name,
+            };
+            f.push_str("{\"resolverFunctionName\": ");
+            write_json_string(f, name.lookup());
+            f.push_str(", \"fieldType\": ");
+            write_json_string(f, field_type.lookup());
+            f.push('}');
+        }
+        Primitive::DynamicImport { module, .. } => {
+            f.push_str("{\"__dynamicImport\": ");
+            write_json_string(f, module.lookup());
+            f.push('}');
+        }
+        Primitive::PropertyAccessor(property) => {
+            f.push_str("{\"__propertyAccessor\": ");
+            write_json_string(f, property);
+            f.push('}');
+        }
+        Primitive::RelayResolverModel {
+            graphql_module_name,
+            graphql_module_path,
+            resolver_fn,
+            injected_field_name_details,
+        } => {
+            f.push_str("{\"__relayResolverModel\": {\"graphqlModuleName\": ");
+            write_json_string(f, graphql_module_name.lookup());
+            f.push_str(", \"graphqlModulePath\": ");
+            write_json_string(f, graphql_module_path.lookup());
+            f.push_str(", \"resolverFn\": ");
+            write_primitive_json(f, builder, resolver_fn, indent);
+            if let Some((field_name, is_plural)) = injected_field_name_details {
+                f.push_str(", \"injectedFieldName\": ");
+                write_json_string(f, field_name.lookup());
+                write!(f, ", \"injectedFieldIsPlural\": {is_plural}").unwrap();
+            }
+            f.push_str("}}");
+        }
+    }
+}
+
+impl<'p> Printer<'p> {
+    /// JSON variant of `print_request` for non-JS artifact languages.
+    pub fn print_request_json(
+        &mut self,
+        schema: &SDLSchema,
+        operation: &OperationDefinition,
+        fragment: &FragmentDefinition,
+        request_parameters: RequestParameters<'_>,
+    ) -> String {
+        let request_parameters = build_request_params_ast_key(
+            schema,
+            request_parameters,
+            &mut self.builder,
+            operation,
+            operation.name.map(|x| x.0),
+            self.project_config,
+        );
+        let key = build_request(
+            schema,
+            &mut self.builder,
+            operation,
+            fragment,
+            request_parameters,
+            fragment.name.map(|x| x.0),
+            self.project_config,
+        );
+        print_ast_as_json(&self.builder, key)
+    }
+
+    /// JSON variant of `print_fragment`.
+    pub fn print_fragment_json(
+        &mut self,
+        schema: &SDLSchema,
+        fragment: &FragmentDefinition,
+    ) -> String {
+        let key = build_fragment(
+            schema,
+            &mut self.builder,
+            fragment,
+            fragment.name.map(|x| x.0),
+            self.project_config,
+        );
+        print_ast_as_json(&self.builder, key)
+    }
+
+    /// JSON variant of `print_operation` (split operations).
+    pub fn print_operation_json(
+        &mut self,
+        schema: &SDLSchema,
+        operation: &OperationDefinition,
+    ) -> String {
+        let key = build_operation(
+            schema,
+            &mut self.builder,
+            operation,
+            operation.name.map(|x| x.0),
+            self.project_config,
+        );
+        print_ast_as_json(&self.builder, key)
+    }
+
+    /// JSON variant of `print_updatable_query`.
+    pub fn print_updatable_query_json(
+        &mut self,
+        schema: &SDLSchema,
+        fragment_definition: &FragmentDefinition,
+    ) -> String {
+        let mut fragment_builder = CodegenBuilder::new(
+            schema,
+            CodegenVariant::Reader,
+            &mut self.builder,
+            self.project_config,
+            fragment_definition.name.map(|x| x.0),
+        );
+        let fragment = Primitive::Key(fragment_builder.build_fragment(fragment_definition, true));
+        let key = self.builder.intern(Ast::Object(object! {
+            fragment: fragment,
+            kind: Primitive::String(CODEGEN_CONSTANTS.updatable_query),
+        }));
+        print_ast_as_json(&self.builder, key)
+    }
+
+    /// JSON variant of `print_preloadable_request`.
+    pub fn print_preloadable_request_json(
+        &mut self,
+        schema: &SDLSchema,
+        request_parameters: RequestParameters<'_>,
+        operation: &OperationDefinition,
+    ) -> String {
+        let request_parameters = build_request_params_ast_key(
+            schema,
+            request_parameters,
+            &mut self.builder,
+            operation,
+            operation.name.map(|x| x.0),
+            self.project_config,
+        );
+        let key = build_preloadable_request(&mut self.builder, request_parameters);
+        print_ast_as_json(&self.builder, key)
+    }
+
+    /// JSON variant of `print_resolvers_schema`.
+    pub fn print_resolvers_schema_json(&mut self, schema: &SDLSchema) -> String {
+        let key = build_resolvers_schema(&mut self.builder, schema, self.project_config);
+        print_ast_as_json(&self.builder, key)
+    }
+}

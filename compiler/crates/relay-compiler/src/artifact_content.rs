@@ -12,6 +12,7 @@
 //! such as operations, fragments, and resolvers schema modules.
 pub mod content;
 pub mod content_section;
+pub mod kotlin_content;
 
 use std::sync::Arc;
 
@@ -26,6 +27,7 @@ use graphql_ir::OperationDefinition;
 use relay_codegen::Printer;
 use relay_codegen::QueryID;
 use relay_typegen::FragmentLocations;
+use relay_typegen::TypegenLanguage;
 use schema::SDLSchema;
 
 use self::content::generate_preloadable_query_parameters;
@@ -63,6 +65,8 @@ pub enum ArtifactContent {
         no_optional_fields_in_raw_response_type: bool,
     },
     ResolversSchema,
+    /// Kotlin only: RelaySchemaTypes.kt (enums + input objects, once).
+    KotlinSchemaTypes,
     Generic {
         content: Vec<u8>,
     },
@@ -78,6 +82,16 @@ impl ArtifactContent {
         source_file: SourceLocationKey,
         fragment_locations: &FragmentLocations,
     ) -> Vec<u8> {
+        if project_config.typegen_config.language == TypegenLanguage::Kotlin {
+            return self.as_kotlin_bytes(
+                config,
+                project_config,
+                printer,
+                schema,
+                source_file,
+                fragment_locations,
+            );
+        }
         let skip_types =
             if let Some(extra_artifacts_config) = &project_config.extra_artifacts_config {
                 (extra_artifacts_config.skip_types_for_artifact)(source_file)
@@ -172,6 +186,126 @@ impl ArtifactContent {
                 generate_resolvers_schema_module_content(config, project_config, printer, schema)
                     .unwrap()
             }
+            ArtifactContent::KotlinSchemaTypes => {
+                unreachable!("KotlinSchemaTypes is generated in kotlin_content.rs")
+            }
+            ArtifactContent::Generic { content } => content.clone(),
+        }
+    }
+
+    fn as_kotlin_bytes(
+        &self,
+        config: &Config,
+        project_config: &ProjectConfig,
+        printer: &mut Printer<'_>,
+        schema: &SDLSchema,
+        source_file: SourceLocationKey,
+        fragment_locations: &FragmentLocations,
+    ) -> Vec<u8> {
+        let skip_types =
+            if let Some(extra_artifacts_config) = &project_config.extra_artifacts_config {
+                (extra_artifacts_config.skip_types_for_artifact)(source_file)
+            } else {
+                false
+            };
+        match self {
+            ArtifactContent::Operation {
+                normalization_operation,
+                reader_operation,
+                typegen_operation,
+                source_hash,
+                text,
+                id_and_text_hash,
+            } => kotlin_content::generate_kotlin_operation(
+                config,
+                project_config,
+                printer,
+                schema,
+                normalization_operation,
+                reader_operation,
+                typegen_operation,
+                source_hash,
+                text,
+                id_and_text_hash,
+                skip_types,
+                fragment_locations,
+            )
+            .unwrap(),
+            ArtifactContent::UpdatableQuery {
+                reader_operation,
+                typegen_operation,
+                source_hash,
+            } => kotlin_content::generate_kotlin_updatable_query(
+                config,
+                project_config,
+                printer,
+                schema,
+                reader_operation,
+                typegen_operation,
+                source_hash,
+                skip_types,
+                fragment_locations,
+            )
+            .unwrap(),
+            ArtifactContent::PreloadableQueryParameters {
+                normalization_operation,
+                query_id,
+            } => kotlin_content::generate_kotlin_preloadable_query_parameters(
+                config,
+                project_config,
+                printer,
+                schema,
+                normalization_operation,
+                query_id,
+            )
+            .unwrap(),
+            ArtifactContent::SplitOperation {
+                normalization_operation,
+                typegen_operation,
+                no_optional_fields_in_raw_response_type,
+                source_hash,
+            } => kotlin_content::generate_kotlin_split_operation(
+                config,
+                project_config,
+                printer,
+                schema,
+                normalization_operation,
+                typegen_operation,
+                source_hash.as_ref(),
+                fragment_locations,
+                *no_optional_fields_in_raw_response_type,
+            )
+            .unwrap(),
+            ArtifactContent::Fragment {
+                reader_fragment,
+                typegen_fragment,
+                source_hash,
+            } => kotlin_content::generate_kotlin_fragment(
+                config,
+                project_config,
+                printer,
+                schema,
+                reader_fragment,
+                typegen_fragment,
+                source_hash.as_ref(),
+                skip_types,
+                fragment_locations,
+            )
+            .unwrap(),
+            ArtifactContent::KotlinSchemaTypes => kotlin_content::generate_kotlin_schema_types(
+                config,
+                project_config,
+                schema,
+                fragment_locations,
+            )
+            .unwrap(),
+            ArtifactContent::ResolversSchema => kotlin_content::generate_kotlin_resolvers_schema(
+                config,
+                project_config,
+                printer,
+                schema,
+            )
+            .unwrap(),
             ArtifactContent::Generic { content } => content.clone(),
         }
     }

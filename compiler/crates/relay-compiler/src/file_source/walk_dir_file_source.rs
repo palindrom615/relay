@@ -50,6 +50,14 @@ fn get_expected_file_extensions(config: &Config) -> HashSet<&'static str> {
                 file_extensions.insert("ts");
                 file_extensions.insert("tsx");
             }
+            TypegenLanguage::Kotlin => {
+                file_extensions.insert("js");
+                file_extensions.insert("jsx");
+                file_extensions.insert("ts");
+                file_extensions.insert("tsx");
+                file_extensions.insert("kt");
+                file_extensions.insert("kts");
+            }
         }
     }
     file_extensions

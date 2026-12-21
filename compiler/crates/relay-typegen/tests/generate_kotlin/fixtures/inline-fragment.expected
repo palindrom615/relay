@@ -1,0 +1,144 @@
+==================================== INPUT ====================================
+fragment InlineFragment on Node {
+  id
+  ... on Actor {
+    id
+    name
+  }
+  ... on User {
+    message {
+      text
+    }
+  }
+}
+
+fragment InlineFragmentWithOverlappingFields on Actor {
+  ... on User {
+    hometown {
+      id
+      name
+    }
+  }
+  ... on Page {
+    name
+    hometown {
+      id
+      message {
+        text
+      }
+    }
+  }
+}
+
+fragment InlineFragmentConditionalID on Node {
+  ... on Actor {
+    id # nullable since it's conditional
+    name
+  }
+}
+
+fragment InlineFragmentKitchenSink on Story {
+  actor {
+    id
+    profilePicture {
+      uri
+    }
+    ... on User {
+      id
+      name
+      ...SomeFragment @alias
+      profilePicture {
+        width
+      }
+    }
+    ... on Page {
+      profilePicture {
+        uri
+        height
+      }
+    }
+  }
+}
+
+fragment SomeFragment on User {
+  __typename
+}
+==================================== OUTPUT ===================================
+public typealias InlineFragment_FragmentType = InlineFragment_Key
+
+public data class InlineFragment_Data(
+    public val id: String,
+    public val message: InlineFragment_Data_Message? = null,
+    public val name: String? = null,
+)
+
+public data class InlineFragment_Data_Message(
+    public val text: String?,
+)
+
+public interface InlineFragment_Key : FragmentRef<InlineFragment_Data>
+
+-------------------------------------------------------------------------------
+public typealias InlineFragmentConditionalID_FragmentType = InlineFragmentConditionalID_Key
+
+public data class InlineFragmentConditionalID_Data(
+    public val id: String? = null,
+    public val name: String? = null,
+)
+
+public interface InlineFragmentConditionalID_Key : FragmentRef<InlineFragmentConditionalID_Data>
+
+-------------------------------------------------------------------------------
+public typealias InlineFragmentKitchenSink_FragmentType = InlineFragmentKitchenSink_Key
+
+public data class InlineFragmentKitchenSink_Data(
+    public val actor: InlineFragmentKitchenSink_Data_Actor?,
+)
+
+public data class InlineFragmentKitchenSink_Data_Actor(
+    public val SomeFragment: InlineFragmentKitchenSink_Data_Actor_SomeFragment? = null,
+    public val id: String,
+    public val name: String? = null,
+    public val profilePicture: InlineFragmentKitchenSink_Data_Actor_ProfilePicture?,
+)
+
+public data class InlineFragmentKitchenSink_Data_Actor_SomeFragment(
+    public val __fragmentSpreads: Set<String>,
+)
+
+public data class InlineFragmentKitchenSink_Data_Actor_ProfilePicture(
+    public val height: Int? = null,
+    public val uri: String?,
+    public val width: Int? = null,
+)
+
+public interface InlineFragmentKitchenSink_Key : FragmentRef<InlineFragmentKitchenSink_Data>
+
+-------------------------------------------------------------------------------
+public typealias InlineFragmentWithOverlappingFields_FragmentType = InlineFragmentWithOverlappingFields_Key
+
+public data class InlineFragmentWithOverlappingFields_Data(
+    public val hometown: InlineFragmentWithOverlappingFields_Data_Hometown? = null,
+    public val name: String? = null,
+)
+
+public data class InlineFragmentWithOverlappingFields_Data_Hometown(
+    public val id: String,
+    public val message: InlineFragmentWithOverlappingFields_Data_Hometown_Message? = null,
+    public val name: String?,
+)
+
+public data class InlineFragmentWithOverlappingFields_Data_Hometown_Message(
+    public val text: String?,
+)
+
+public interface InlineFragmentWithOverlappingFields_Key : FragmentRef<InlineFragmentWithOverlappingFields_Data>
+
+-------------------------------------------------------------------------------
+public typealias SomeFragment_FragmentType = SomeFragment_Key
+
+public data class SomeFragment_Data(
+    public val __typename: String = "User",
+)
+
+public interface SomeFragment_Key : FragmentRef<SomeFragment_Data>

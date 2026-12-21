@@ -35,6 +35,8 @@ pub enum TypegenLanguage {
     JavaScript,
     TypeScript,
     Flow,
+    /// Kotlin output for jetpack-compose-relay (fork-only language).
+    Kotlin,
 }
 
 impl TypegenLanguage {
@@ -189,6 +191,13 @@ pub struct TypegenConfig {
     /// generates the type as if the @oneOf annotation does not exist.
     #[serde(default)]
     pub one_of_type: OneOfGeneration,
+
+    /// # For Kotlin type generation
+    /// Package declaration emitted at the top of generated `.kt` artifacts,
+    /// e.g. "io.relaykotlin.sample.generated". When unset, no package
+    /// declaration is emitted.
+    #[serde(default)]
+    pub kotlin_package: Option<String>,
 }
 
 fn get_true() -> bool {
@@ -210,6 +219,7 @@ impl Default for TypegenConfig {
             custom_error_type: None,
             resolver_context_type: Default::default(),
             one_of_type: Default::default(),
+            kotlin_package: Default::default(),
         }
     }
 }

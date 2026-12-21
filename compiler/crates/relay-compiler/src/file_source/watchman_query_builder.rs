@@ -134,6 +134,18 @@ fn get_project_file_ext_expr(typegen_language: TypegenLanguage) -> Expr {
                 PathBuf::from("tsx"),
             ]
         }
+        TypegenLanguage::Kotlin => {
+            vec![
+                PathBuf::from("js"),
+                PathBuf::from("jsx"),
+                PathBuf::from("ts"),
+                PathBuf::from("tsx"),
+                PathBuf::from("kt"),
+                PathBuf::from("kts"),
+                PathBuf::from("graphql"),
+                PathBuf::from("gql"),
+            ]
+        }
     })
 }
 

@@ -485,6 +485,7 @@ fn get_resolver_arguments(
     let void_type = match typegen_context.project_config.typegen_config.language {
         TypegenLanguage::Flow | TypegenLanguage::JavaScript => AST::RawType(intern!("void")),
         TypegenLanguage::TypeScript => AST::RawType(intern!("undefined")),
+        TypegenLanguage::Kotlin => AST::RawType(intern!("Unit")),
     };
 
     let mut resolver_arguments = vec![];
@@ -1912,6 +1913,7 @@ fn make_prop(
                             TypegenLanguage::TypeScript => {
                                 AST::RawType(intern!("null | undefined"))
                             }
+                            TypegenLanguage::Kotlin => AST::RawType(intern!("Any?")),
                         }
                     }
                 } else {
@@ -2234,6 +2236,15 @@ fn transform_graphql_scalar_type(
         }
     } else if scalar_name.item == *TYPE_ID || scalar_name.item == *TYPE_STRING {
         AST::String
+    } else if scalar_name.item == *TYPE_INT
+        && typegen_context.project_config.typegen_config.language == TypegenLanguage::Kotlin
+    {
+        // AST::Number conflates GraphQL Int and Float; Kotlin needs both.
+        AST::RawType(intern!("Int"))
+    } else if scalar_name.item == *TYPE_FLOAT
+        && typegen_context.project_config.typegen_config.language == TypegenLanguage::Kotlin
+    {
+        AST::RawType(intern!("Double"))
     } else if scalar_name.item == *TYPE_FLOAT || scalar_name.item == *TYPE_INT {
         AST::Number
     } else if scalar_name.item == *TYPE_BOOLEAN {

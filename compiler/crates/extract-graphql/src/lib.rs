@@ -136,36 +136,81 @@ pub fn extract(input: &str) -> Vec<JavaScriptSourceFeature> {
                     }
                 }
 
-                let mut whitespace_num: usize = 0;
-
+                // Delimiter after `graphql`: a JS template literal
+                // (graphql`...`) or a Kotlin raw string
+                // (graphql(\"\"\"...\"\"\")).
+                let mut delimiter = '`';
+                let mut content_start = 0usize;
                 loop {
-                    if let Some((_, c)) = it.next() {
+                    if let Some((j, c)) = it.next() {
                         match c {
                             '`' => {
+                                content_start = j + 1;
                                 break;
                             }
-                            ' ' | '\n' | '\r' | '\t' => {
-                                whitespace_num += 1;
+                            '(' => {
+                                // Kotlin: graphql(\"\"\"...\"\"\")
+                                let mut quotes = 0;
+                                let mut ok = false;
+                                while let Some((k, c2)) = it.next() {
+                                    match c2 {
+                                        ' ' | '\n' | '\r' | '\t' if quotes == 0 => {}
+                                        '"' => {
+                                            quotes += 1;
+                                            if quotes == 3 {
+                                                content_start = k + 1;
+                                                ok = true;
+                                                break;
+                                            }
+                                        }
+                                        _ => break,
+                                    }
+                                }
+                                if !ok {
+                                    consume_identifier(&mut it);
+                                    continue 'code;
+                                }
+                                delimiter = '"';
+                                break;
                             }
+                            ' ' | '\n' | '\r' | '\t' => {}
                             _ => {
                                 consume_identifier(&mut it);
                                 continue 'code;
                             }
                         }
                     } else {
-                        // EOF reached without finding a backtick
+                        // EOF reached without finding a delimiter
                         continue 'code;
                     }
                 }
-                let start = i;
                 let line_index = it.line_index;
                 let column_index = it.column_index;
                 let mut has_visited_first_char = false;
+                let mut quote_run = 0usize;
                 for (i, c) in &mut it {
+                    // Kotlin raw strings end at the first \"\"\".
+                    if delimiter == '"' {
+                        if c == '"' {
+                            quote_run += 1;
+                            if quote_run == 3 {
+                                let end = i - 2;
+                                let text = &input[content_start..end];
+                                res.push(JavaScriptSourceFeature::GraphQL(GraphQLSource::new(
+                                    text,
+                                    line_index,
+                                    column_index,
+                                )));
+                                continue 'code;
+                            }
+                            continue;
+                        }
+                        quote_run = 0;
+                    }
                     match c {
-                        '`' => {
+                        '`' if delimiter == '`' => {
                             let end = i;
-                            let text = &input[start + (8 + whitespace_num)..end];
+                            let text = &input[content_start..end];
                             res.push(JavaScriptSourceFeature::GraphQL(GraphQLSource::new(
                                 text,
                                 line_index,
@@ -291,5 +336,30 @@ pub fn consume_string(it: &mut CharReader<'_>, quote: char) {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extract_kotlin_raw_string_literal() {
+        let input = "val q = graphql(\"\"\"\n  query Foo { viewer { id } }\n\"\"\")\n";
+        let features = extract(input);
+        assert_eq!(features.len(), 1);
+        match &features[0] {
+            JavaScriptSourceFeature::GraphQL(source) => {
+                assert!(source.text_source().text.contains("query Foo"));
+            }
+            _ => panic!("expected GraphQL feature"),
+        }
+    }
+
+    #[test]
+    fn extract_js_template_literal_still_works() {
+        let input = "const q = graphql`query Foo { viewer { id } }`;";
+        let features = extract(input);
+        assert_eq!(features.len(), 1);
     }
 }
