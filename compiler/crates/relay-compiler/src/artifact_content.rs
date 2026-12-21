@@ -13,6 +13,7 @@
 pub mod content;
 pub mod content_section;
 pub mod kotlin_content;
+pub mod kotlin_resolvers;
 
 use std::sync::Arc;
 
@@ -24,6 +25,7 @@ use content::generate_split_operation;
 use content::generate_updatable_query;
 use graphql_ir::FragmentDefinition;
 use graphql_ir::OperationDefinition;
+use graphql_ir::Program;
 use relay_codegen::Printer;
 use relay_codegen::QueryID;
 use relay_typegen::FragmentLocations;
@@ -82,6 +84,28 @@ impl ArtifactContent {
         source_file: SourceLocationKey,
         fragment_locations: &FragmentLocations,
     ) -> Vec<u8> {
+        self.as_bytes_with_reader_program(
+            config,
+            project_config,
+            printer,
+            schema,
+            source_file,
+            fragment_locations,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn as_bytes_with_reader_program(
+        &self,
+        config: &Config,
+        project_config: &ProjectConfig,
+        printer: &mut Printer<'_>,
+        schema: &SDLSchema,
+        source_file: SourceLocationKey,
+        fragment_locations: &FragmentLocations,
+        reader_program: Option<&Program>,
+    ) -> Vec<u8> {
         if project_config.typegen_config.language == TypegenLanguage::Kotlin {
             return self.as_kotlin_bytes(
                 config,
@@ -90,6 +114,7 @@ impl ArtifactContent {
                 schema,
                 source_file,
                 fragment_locations,
+                reader_program,
             );
         }
         let skip_types =
@@ -193,6 +218,7 @@ impl ArtifactContent {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn as_kotlin_bytes(
         &self,
         config: &Config,
@@ -201,6 +227,7 @@ impl ArtifactContent {
         schema: &SDLSchema,
         source_file: SourceLocationKey,
         fragment_locations: &FragmentLocations,
+        reader_program: Option<&Program>,
     ) -> Vec<u8> {
         let skip_types =
             if let Some(extra_artifacts_config) = &project_config.extra_artifacts_config {
@@ -229,6 +256,7 @@ impl ArtifactContent {
                 id_and_text_hash,
                 skip_types,
                 fragment_locations,
+                reader_program,
             )
             .unwrap(),
             ArtifactContent::UpdatableQuery {
@@ -290,6 +318,7 @@ impl ArtifactContent {
                 source_hash.as_ref(),
                 skip_types,
                 fragment_locations,
+                reader_program,
             )
             .unwrap(),
             ArtifactContent::KotlinSchemaTypes => kotlin_content::generate_kotlin_schema_types(

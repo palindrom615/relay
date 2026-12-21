@@ -1,0 +1,77 @@
+==================================== INPUT ====================================
+fragment Foo_user on User {
+  poppy: pop_star_name {
+    name
+  }
+  greeting
+}
+
+fragment PopStarNameResolverFragment_name on User {
+  name
+}
+
+# %extensions%
+
+type ClientUser {
+  name: String
+  unusedField: Int
+}
+
+extend type User {
+  pop_star_name: ClientUser @relay_resolver(fragment_name: "PopStarNameResolverFragment_name", import_path: "PopStarNameResolver", has_output_type: true)
+  greeting: String @relay_resolver(fragment_name: "PopStarNameResolverFragment_name", import_path: "GreetingResolver", has_output_type: true)
+}
+==================================== OUTPUT ===================================
+public class User__pop_star_name_Normalization_Variables : RelayVariables<User__pop_star_name_Normalization> {
+    public override fun toVariablesMap(): Map<String, Any?> = emptyMap()
+}
+
+public data class User__pop_star_name_Normalization_Data(
+    public val name: String?,
+    public val unusedField: Int?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun User__pop_star_name_Normalization_Data_parse(raw: Map<String, Any?>): User__pop_star_name_Normalization_Data = User__pop_star_name_Normalization_Data(
+    name = raw["name"] as? String,
+    unusedField = (raw["unusedField"] as? Number)?.toInt(),
+)
+
+-------------------------------------------------------------------------------
+public typealias Foo_user_FragmentType = Foo_user_Key
+
+public data class Foo_user_Data(
+    public val greeting: String?,
+    public val poppy: Foo_user_Data_Poppy?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun Foo_user_Data_parse(raw: Map<String, Any?>): Foo_user_Data = Foo_user_Data(
+    greeting = raw["greeting"] as? String,
+    poppy = (raw["poppy"] as? Map<String, Any?>)?.let { Foo_user_Data_Poppy_parse(it) },
+)
+
+public data class Foo_user_Data_Poppy(
+    public val name: String?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun Foo_user_Data_Poppy_parse(raw: Map<String, Any?>): Foo_user_Data_Poppy = Foo_user_Data_Poppy(
+    name = raw["name"] as? String,
+)
+
+public interface Foo_user_Key : FragmentRef<Foo_user_Data>
+
+-------------------------------------------------------------------------------
+public typealias PopStarNameResolverFragment_name_FragmentType = PopStarNameResolverFragment_name_Key
+
+public data class PopStarNameResolverFragment_name_Data(
+    public val name: String?,
+)
+
+@Suppress("UNCHECKED_CAST")
+public fun PopStarNameResolverFragment_name_Data_parse(raw: Map<String, Any?>): PopStarNameResolverFragment_name_Data = PopStarNameResolverFragment_name_Data(
+    name = raw["name"] as? String,
+)
+
+public interface PopStarNameResolverFragment_name_Key : FragmentRef<PopStarNameResolverFragment_name_Data>

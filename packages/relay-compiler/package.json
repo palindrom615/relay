@@ -1,7 +1,7 @@
 {
   "name": "@palindrom615/relay-compiler",
   "description": "Relay compiler fork with a Kotlin language target (jetpack-compose-relay). A compiler tool for building GraphQL-driven applications.",
-  "version": "21.0.1-kotlin.1",
+  "version": "21.0.1-kotlin.2",
   "keywords": [
     "graphql",
     "relay",

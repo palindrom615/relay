@@ -1688,8 +1688,16 @@ impl KotlinPrinter {
             } else {
                 single
             }
+        } else if sanitized.ends_with("_ResolverData") {
+            let single = format!(
+                "({access} as? {sanitized}) ?: ({access} as? Map<String, Any?>)?.let {{ {sanitized}.fromMap(it) }}"
+            );
+            if strict {
+                format!("({single}) ?: {null_error}")
+            } else {
+                single
+            }
         } else {
-            // Custom scalar identifier / resolver model type: cast with
             // ScalarCodec guidance (adapter parity).
             let guidance = format!(
                 "Relay field of custom scalar '{identifier}' (mapped to {sanitized}) held an undecodable value; register a ScalarCodec for '{identifier}' on RelayStore.scalarCodecs so it is decoded before parseData"
@@ -1907,10 +1915,11 @@ impl Writer for KotlinPrinter {
     }
 
     fn write_export_type(&mut self, name: &str, ast: &AST) -> FmtResult {
-        // Operation wrapper `{variables, response, rawResponse?}`: not
-        // emitted for Kotlin; the artifact object carries the node and
-        // `Foo_Data` / `Foo_Variables` are the public types.
-        if !name.contains('$')
+        // Operation wrapper `{variables, response, rawResponse?}` (and
+        // `$normalization` split-operation wrappers): not emitted for
+        // Kotlin; the artifact object carries the node and `*_Data` /
+        // `*_Variables` are the public types.
+        if (!name.contains('$') || name.ends_with("$normalization"))
             && let AST::ExactObject(object) = ast
         {
             let object_props = Self::object_props(object);

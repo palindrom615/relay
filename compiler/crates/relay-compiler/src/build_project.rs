@@ -703,6 +703,7 @@ pub async fn commit_project(
                 config,
                 project_config,
                 schema,
+                &programs.reader,
                 should_stop_updating_artifacts,
                 &artifacts,
                 &fragment_locations,
@@ -740,6 +741,7 @@ pub async fn commit_project(
                 config,
                 project_config,
                 schema,
+                &programs.reader,
                 should_stop_updating_artifacts,
                 &artifacts,
                 &fragment_locations,
@@ -841,6 +843,7 @@ fn write_artifacts<F: Fn() -> bool + Sync + Send>(
     config: &Config,
     project_config: &ProjectConfig,
     schema: &SDLSchema,
+    reader_program: &Program,
     should_stop_updating_artifacts: F,
     artifacts: &[Artifact],
     fragment_locations: &FragmentLocations,
@@ -876,13 +879,14 @@ fn write_artifacts<F: Fn() -> bool + Sync + Send>(
                 let path = config.root_dir.join(&artifact.path);
 
                 let codegen_start = Instant::now();
-                let content = artifact.content.as_bytes(
+                let content = artifact.content.as_bytes_with_reader_program(
                     config,
                     project_config,
                     printer,
                     schema,
                     artifact.source_file,
                     fragment_locations,
+                    Some(reader_program),
                 );
                 chunk_codegen_us += codegen_start.elapsed().as_micros() as usize;
 

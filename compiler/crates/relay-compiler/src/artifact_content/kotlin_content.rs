@@ -52,6 +52,7 @@ use std::sync::Arc;
 use graphql_ir::FragmentDefinition;
 use graphql_ir::FragmentDefinitionName;
 use graphql_ir::OperationDefinition;
+use graphql_ir::Program;
 use graphql_syntax::OperationKind;
 use intern::Lookup;
 use relay_codegen::Printer;
@@ -68,6 +69,7 @@ use super::content::generate_docblock_section;
 use super::content_section::ContentSection;
 use super::content_section::ContentSections;
 use super::content_section::GenericSection;
+use super::kotlin_resolvers::emit_kotlin_resolvers;
 use crate::config::Config;
 use crate::config::ProjectConfig;
 
@@ -126,6 +128,10 @@ const RUNTIME_IMPORTS: &[(&str, &str)] = &[
     (
         "RelayRefetchableFragment",
         "io.relaykotlin.runtime.query.RelayRefetchableFragment",
+    ),
+    (
+        "RelayResolverRegistry",
+        "io.relaykotlin.runtime.store.RelayResolverRegistry",
     ),
     (
         "RequestParameters",
@@ -255,6 +261,7 @@ pub fn generate_kotlin_operation(
     id_and_text_hash: &Option<QueryID>,
     skip_types: bool,
     fragment_locations: &FragmentLocations,
+    reader_program: Option<&Program>,
 ) -> Result<Vec<u8>, FmtError> {
     let mut request_parameters = build_request_params(normalization_operation);
     if id_and_text_hash.is_some() {
@@ -307,26 +314,41 @@ pub fn generate_kotlin_operation(
         OperationKind::Mutation => "RelayMutation",
         OperationKind::Subscription => "RelaySubscription",
     };
+    let resolver_emit = emit_kotlin_resolvers(
+        name,
+        &reader_operation.selections,
+        reader_operation.type_,
+        schema,
+        project_config,
+        reader_program,
+    );
+    let mut members = vec![
+        "    public override val request: ConcreteRequest by lazy { RelayArtifactJson.parseRequest(nodeJson) }".to_string(),
+        format!(
+            "    public override fun parseData(raw: Map<String, Any?>): {name}_Data = {name}_Data_parse(raw)"
+        ),
+    ];
+    members.extend(resolver_emit.register_helpers);
     let (object, object_scan) = node_object_section(
         name,
         Some(source_hash),
         &node_json,
         Some(&format!("{contract}<{name}_Data>")),
-        &[
-            "    public override val request: ConcreteRequest by lazy { RelayArtifactJson.parseRequest(nodeJson) }".to_string(),
-            format!(
-                "    public override fun parseData(raw: Map<String, Any?>): {name}_Data = {name}_Data_parse(raw)"
-            ),
-        ],
+        &members,
     );
-    let scan = format!("{types}{object_scan}");
+    let scan = format!("{types}{}{object_scan}", resolver_emit.data_classes);
+    let mut sections = vec![types];
+    if !resolver_emit.data_classes.is_empty() {
+        sections.push(resolver_emit.data_classes);
+    }
+    sections.push(object);
     assemble(
         config,
         project_config,
         normalization_operation.name.item.0,
         extra_annotations,
         &scan,
-        vec![types, object],
+        sections,
     )
 }
 
@@ -341,6 +363,7 @@ pub fn generate_kotlin_fragment(
     source_hash: Option<&String>,
     skip_types: bool,
     fragment_locations: &FragmentLocations,
+    reader_program: Option<&Program>,
 ) -> Result<Vec<u8>, FmtError> {
     let types = if skip_types {
         String::new()
@@ -384,6 +407,15 @@ pub fn generate_kotlin_fragment(
     members.push(format!(
         "    public override fun parseData(raw: Map<String, Any?>): {name}_Data = {name}_Data_parse(raw)"
     ));
+    let resolver_emit = emit_kotlin_resolvers(
+        name,
+        &reader_fragment.selections,
+        reader_fragment.type_condition,
+        schema,
+        project_config,
+        reader_program,
+    );
+    members.extend(resolver_emit.register_helpers);
     let (object, object_scan) = node_object_section(
         name,
         source_hash.map(|s| s.as_str()),
@@ -391,14 +423,19 @@ pub fn generate_kotlin_fragment(
         Some(&contract),
         &members,
     );
-    let scan = format!("{types}{object_scan}");
+    let scan = format!("{types}{}{object_scan}", resolver_emit.data_classes);
+    let mut sections = vec![types];
+    if !resolver_emit.data_classes.is_empty() {
+        sections.push(resolver_emit.data_classes);
+    }
+    sections.push(object);
     assemble(
         config,
         project_config,
         reader_fragment.name.item.0,
         vec![],
         &scan,
-        vec![types, object],
+        sections,
     )
 }
 

@@ -1,0 +1,22 @@
+fragment Foo_user on User {
+  poppy: pop_star_name {
+    name
+  }
+  greeting
+}
+
+fragment PopStarNameResolverFragment_name on User {
+  name
+}
+
+# %extensions%
+
+type ClientUser {
+  name: String
+  unusedField: Int
+}
+
+extend type User {
+  pop_star_name: ClientUser @relay_resolver(fragment_name: "PopStarNameResolverFragment_name", import_path: "PopStarNameResolver", has_output_type: true)
+  greeting: String @relay_resolver(fragment_name: "PopStarNameResolverFragment_name", import_path: "GreetingResolver", has_output_type: true)
+}

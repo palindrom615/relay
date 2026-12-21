@@ -149,6 +149,21 @@ async fn mutation_with_enums_on_fragment() {
 }
 
 #[tokio::test]
+async fn relay_resolver_output_type() {
+    let input = include_str!("generate_kotlin/fixtures/relay-resolver-output-type.graphql");
+    let expected = include_str!("generate_kotlin/fixtures/relay-resolver-output-type.expected");
+    test_fixture(
+        transform_fixture,
+        file!(),
+        "relay-resolver-output-type.graphql",
+        "generate_kotlin/fixtures/relay-resolver-output-type.expected",
+        input,
+        expected,
+    )
+    .await;
+}
+
+#[tokio::test]
 async fn required() {
     let input = include_str!("generate_kotlin/fixtures/required.graphql");
     let expected = include_str!("generate_kotlin/fixtures/required.expected");
