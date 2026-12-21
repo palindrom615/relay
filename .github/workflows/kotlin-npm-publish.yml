@@ -71,12 +71,14 @@ jobs:
     needs: [build-compiler]
     permissions:
       contents: read
+      id-token: write  # Required for npm Trusted Publishing (OIDC)
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: 20.x
-          registry-url: https://registry.npmjs.org/
+      - name: Ensure npm 11.5.1 or later for trusted publishing
+        run: npm install -g npm@11.7.0
       - name: Download platform binaries
         uses: actions/download-artifact@v7
         with:
@@ -98,5 +100,3 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/kotlin-v')
         working-directory: packages/relay-compiler
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
