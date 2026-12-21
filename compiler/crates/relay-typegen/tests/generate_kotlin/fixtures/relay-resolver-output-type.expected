@@ -22,9 +22,12 @@ extend type User {
   greeting: String @relay_resolver(fragment_name: "PopStarNameResolverFragment_name", import_path: "GreetingResolver", has_output_type: true)
 }
 ==================================== OUTPUT ===================================
-public class User__pop_star_name_Normalization_Variables : RelayVariables<User__pop_star_name_Normalization> {
-    public override fun toVariablesMap(): Map<String, Any?> = emptyMap()
+public class User__pop_star_name_Normalization_Variables {
+    public fun toVariablesMap(): Map<String, Any?> = emptyMap()
 }
+
+@Suppress("UNCHECKED_CAST")
+public fun User__pop_star_name_Normalization_Variables_parse(raw: Map<String, Any?>): User__pop_star_name_Normalization_Variables = User__pop_star_name_Normalization_Variables()
 
 public data class User__pop_star_name_Normalization_Data(
     public val name: String?,

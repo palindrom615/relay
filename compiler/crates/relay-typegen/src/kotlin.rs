@@ -1948,7 +1948,11 @@ impl Writer for KotlinPrinter {
         }
         let decl_name = sanitize_kotlin_name(name);
         let role = if let Some(op) = name.strip_suffix("$variables") {
-            Role::Variables(sanitize_kotlin_name(op))
+            if op.ends_with("$normalization") {
+                Role::Input
+            } else {
+                Role::Variables(sanitize_kotlin_name(op))
+            }
         } else if self.context.input_names.contains(name) {
             Role::Input
         } else {

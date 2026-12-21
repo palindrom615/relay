@@ -64,6 +64,23 @@ struct ResolverDataShape {
     unbounded: bool,
     include_id: bool,
     selected: IndexSet<StringKey>,
+    /// Fields selected unconditionally (not inside `@include`/`@skip` or a
+    /// narrowing inline fragment). Any selected field NOT in this set is
+    /// emitted as nullable so `fromMap` never throws when absent.
+    unconditional: IndexSet<StringKey>,
+    /// Selected fields from concrete inline fragments on an abstract type
+    /// (`... on PhotoCard { imageUrl }`), stored with their schema types
+    /// (emitted as nullable on the abstract `ResolverData`).
+    concrete_fields: IndexMap<StringKey, TypeReference<Type>>,
+}
+
+impl ResolverDataShape {
+    fn record_selected(&mut self, name: StringKey, in_condition: bool) {
+        self.selected.insert(name);
+        if !in_condition {
+            self.unconditional.insert(name);
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -297,6 +314,7 @@ fn compute_resolver_data_shapes(
         parent_type,
         root_model_type,
         false,
+        false,
         schema,
         reader_program,
         &mut spread_path,
@@ -311,6 +329,7 @@ fn walk_shapes(
     parent_type: Type,
     model_type: Option<StringKey>,
     in_output_type: bool,
+    in_condition: bool,
     schema: &SDLSchema,
     reader_program: Option<&Program>,
     spread_path: &mut HashSet<FragmentDefinitionName>,
@@ -322,20 +341,29 @@ fn walk_shapes(
             Selection::ScalarField(scalar) => {
                 let field = schema.field(scalar.definition.item);
                 if let Some(mt) = model_type {
-                    shapes.entry(mt).or_default().selected.insert(field.name.item);
-                }
-                if let Some(meta) = RelayResolverMetadata::find(&scalar.directives) {
-                    let target = meta.field(schema).type_.inner();
-                    if is_resolver_object_type(target, schema) {
-                        shapes.entry(schema.get_type_name(target)).or_default().unbounded = true;
+                    let shape = shapes.entry(mt).or_default();
+                    shape.record_selected(field.name.item, in_condition);
+                    if parent_name != mt {
+                        shape
+                            .concrete_fields
+                            .entry(field.name.item)
+                            .or_insert_with(|| make_nullable(&field.type_));
                     }
                 }
             }
             Selection::FragmentSpread(spread) => {
                 if let Some(meta) = RelayResolverMetadata::find(&spread.directives) {
-                    let field_name = meta.field_name(schema);
+                    let field = meta.field(schema);
+                    let field_name = field.name.item;
                     if let Some(mt) = model_type {
-                        shapes.entry(mt).or_default().selected.insert(field_name);
+                        let shape = shapes.entry(mt).or_default();
+                        shape.record_selected(field_name, in_condition);
+                        if parent_name != mt {
+                            shape
+                                .concrete_fields
+                                .entry(field_name)
+                                .or_insert_with(|| make_nullable(&field.type_));
+                        }
                     }
                     if spread
                         .fragment
@@ -344,34 +372,28 @@ fn walk_shapes(
                         .lookup()
                         .ends_with(MODEL_INSTANCE_FRAGMENT_SUFFIX)
                     {
-                        if model_type.is_none() {
-                            shapes.entry(parent_name).or_default().unbounded = true;
-                        } else {
-                            shapes.entry(parent_name).or_default();
-                        }
-                    }
-                    let target = meta.field(schema).type_.inner();
-                    if is_resolver_object_type(target, schema) {
-                        shapes.entry(schema.get_type_name(target)).or_default().unbounded = true;
+                        shapes.entry(parent_name).or_default();
                     }
                 } else if let Some(mt) = model_type
                     && !spread_path.contains(&spread.fragment.item)
                 {
                     if let Some(frag) = reader_program.and_then(|p| p.fragment(spread.fragment.item))
                     {
+                        let narrows = schema.get_type_name(frag.type_condition) != mt;
                         spread_path.insert(spread.fragment.item);
                         walk_shapes(
                             &frag.selections,
                             frag.type_condition,
                             Some(mt),
                             in_output_type,
+                            in_condition || narrows,
                             schema,
                             reader_program,
                             spread_path,
                             shapes,
                         );
                         spread_path.remove(&spread.fragment.item);
-                    } else {
+                    } else if reader_program.is_none() {
                         shapes.entry(mt).or_default().unbounded = true;
                     }
                 }
@@ -379,10 +401,19 @@ fn walk_shapes(
             Selection::LinkedField(linked) => {
                 let field = schema.field(linked.definition.item);
                 if let Some(mt) = model_type {
-                    shapes.entry(mt).or_default().selected.insert(field.name.item);
+                    let shape = shapes.entry(mt).or_default();
+                    shape.record_selected(field.name.item, in_condition);
+                    if parent_name != mt {
+                        shape
+                            .concrete_fields
+                            .entry(field.name.item)
+                            .or_insert_with(|| make_nullable(&field.type_));
+                    }
                 }
                 let child_type = field.type_.inner();
-                let next_model = if in_output_type && is_resolver_object_type(child_type, schema) {
+                // Inside any model context (weak, strong, or @outputType), a nested
+                // linked object field carries ONLY its selected sub-fields.
+                let next_model = if model_type.is_some() && is_resolver_object_type(child_type, schema) {
                     let child_name = schema.get_type_name(child_type);
                     shapes.entry(child_name).or_default();
                     Some(child_name)
@@ -394,6 +425,7 @@ fn walk_shapes(
                     child_type,
                     next_model,
                     in_output_type && next_model.is_some(),
+                    false,
                     schema,
                     reader_program,
                     spread_path,
@@ -404,11 +436,15 @@ fn walk_shapes(
                 if let Some(edge) = ClientEdgeMetadata::find(inline) {
                     let (backing_meta, _) = extract_backing_resolver(edge.backing_field);
                     if let (Some(mt), Some(meta)) = (model_type, backing_meta) {
-                        shapes
-                            .entry(mt)
-                            .or_default()
-                            .selected
-                            .insert(meta.field_name(schema));
+                        let field = meta.field(schema);
+                        let shape = shapes.entry(mt).or_default();
+                        shape.record_selected(field.name.item, in_condition);
+                        if parent_name != mt {
+                            shape
+                                .concrete_fields
+                                .entry(field.name.item)
+                                .or_insert_with(|| make_nullable(&field.type_));
+                        }
                     }
                     let target_type = schema.field(edge.linked_field.definition.item).type_.inner();
                     let target_name = schema.get_type_name(target_type);
@@ -440,6 +476,7 @@ fn walk_shapes(
                                 target_type,
                                 Some(target_name),
                                 is_output_type,
+                                false,
                                 schema,
                                 reader_program,
                                 spread_path,
@@ -448,12 +485,13 @@ fn walk_shapes(
                         }
                         ClientEdgeMetadataDirective::ServerObject { .. } => {
                             let entry = shapes.entry(target_name).or_default();
-                            entry.selected.insert("id".intern());
+                            entry.record_selected("id".intern(), false);
                             entry.include_id = true;
                             walk_shapes(
                                 &edge.linked_field.selections,
                                 target_type,
                                 None,
+                                false,
                                 false,
                                 schema,
                                 reader_program,
@@ -464,11 +502,13 @@ fn walk_shapes(
                     }
                 } else {
                     let next_type = inline.type_condition.unwrap_or(parent_type);
+                    let narrows = model_type.is_some_and(|mt| schema.get_type_name(next_type) != mt);
                     walk_shapes(
                         &inline.selections,
                         next_type,
                         model_type,
                         in_output_type,
+                        in_condition || narrows,
                         schema,
                         reader_program,
                         spread_path,
@@ -482,6 +522,7 @@ fn walk_shapes(
                     parent_type,
                     model_type,
                     in_output_type,
+                    true,
                     schema,
                     reader_program,
                     spread_path,
@@ -489,6 +530,13 @@ fn walk_shapes(
                 );
             }
         }
+    }
+}
+
+fn make_nullable(type_ref: &TypeReference<Type>) -> TypeReference<Type> {
+    match type_ref {
+        TypeReference::NonNull(inner) => inner.as_ref().clone(),
+        other => other.clone(),
     }
 }
 
@@ -569,8 +617,11 @@ fn resolver_data_fields(
         Type::Interface(id) => &schema.interface(id).fields,
         _ => return Vec::new(),
     };
-    let selection_limited = shape.is_some_and(|s| !s.unbounded);
+    // Never fall back to exposing the entire schema when shape is None:
+    // only an explicit `unbounded = true` allows unselected schema fields.
+    let selection_limited = !shape.is_some_and(|s| s.unbounded);
     let mut fields: Vec<(StringKey, TypeReference<Type>)> = Vec::new();
+    let mut seen: HashSet<StringKey> = HashSet::new();
     let mut has_id = false;
     for &field_id in field_ids {
         let field = schema.field(field_id);
@@ -583,8 +634,9 @@ fn resolver_data_fields(
             continue;
         }
         if selection_limited {
-            let s = shape.unwrap();
-            let allowed = s.selected.contains(&name) || (s.include_id && name_str == "id");
+            let allowed = shape.is_some_and(|s| {
+                s.selected.contains(&name) || (s.include_id && name_str == "id")
+            });
             if !allowed {
                 continue;
             }
@@ -592,7 +644,26 @@ fn resolver_data_fields(
         if name_str == "id" {
             has_id = true;
         }
-        fields.push((name, field.type_.clone()));
+        let is_conditional = shape.is_some_and(|s| {
+            s.selected.contains(&name)
+                && !s.unconditional.contains(&name)
+                && !(s.include_id && name_str == "id")
+        });
+        let effective_type = if is_conditional {
+            make_nullable(&field.type_)
+        } else {
+            field.type_.clone()
+        };
+        seen.insert(name);
+        fields.push((name, effective_type));
+    }
+    if let Some(s) = shape {
+        for (name, field_type) in &s.concrete_fields {
+            if !seen.contains(name) {
+                seen.insert(*name);
+                fields.push((*name, field_type.clone()));
+            }
+        }
     }
     if shape.is_some_and(|s| s.include_id) && !has_id {
         let id_type = TypeReference::NonNull(Box::new(TypeReference::Named(
@@ -942,6 +1013,10 @@ fn to_map_expr(
             TypeReference::Named(t) if is_resolver_object_type(*t, schema) => {
                 format!("({expr}).toMap()")
             }
+            TypeReference::Named(Type::Enum(id)) => {
+                let ename = schema.enum_(*id).name.item.lookup();
+                format!("{ename}.wireNameOf({expr})")
+            }
             TypeReference::List(elem) => {
                 let item = format!("item{depth}");
                 let inner_expr = to_map_expr(&item, elem, schema, depth + 1);
@@ -955,6 +1030,10 @@ fn to_map_expr(
         },
         TypeReference::Named(t) if is_resolver_object_type(*t, schema) => {
             format!("({expr})?.toMap()")
+        }
+        TypeReference::Named(Type::Enum(id)) => {
+            let ename = schema.enum_(*id).name.item.lookup();
+            format!("({expr})?.let {{ {ename}.wireNameOf(it) }}")
         }
         TypeReference::List(elem) => {
             let item = format!("item{depth}");
@@ -1091,10 +1170,13 @@ fn parse_type_ref_expr(
             }
             Type::Enum(id) => {
                 let ename = schema.enum_(id).name.item.lookup();
+                let single = format!(
+                    "({access} as? {ename}) ?: ({access} as? String)?.let {{ {ename}.safeValueOf(it) }}"
+                );
                 if strict {
-                    format!("{ename}.safeValueOf(({access} as? String) ?: {null_err})")
+                    format!("({single}) ?: {null_err}")
                 } else {
-                    format!("({access} as? String)?.let {{ {ename}.safeValueOf(it) }}")
+                    single
                 }
             }
             Type::Object(_) | Type::Interface(_) | Type::Union(_) => {
@@ -1487,6 +1569,223 @@ mod tests {
         assert!(
             out.contains("public fun registerPop_star_nameResolver("),
             "missing registerPop_star_nameResolver:\n{out}"
+        );
+    }
+
+    #[test]
+    fn nested_object_in_weak_model_limits_fields_and_does_not_leak_schema_graph() {
+        let source = r#"
+            fragment LocalProfile____relay_model_instance on LocalProfile {
+                __relay_model_instance
+            }
+            fragment UserProfile_user on User {
+                name
+            }
+            query NestedQuery {
+                me {
+                    profile {
+                        displayName
+                        address {
+                            city
+                        }
+                    }
+                }
+            }
+        "#;
+        let extensions = r#"
+            scalar LocalProfileModel @__RelayCustomScalar(path: "LocalProfile", export_name: "LocalProfile")
+            type GeoPoint {
+                lat: Float
+                lng: Float
+            }
+            type LocalAddress {
+                city: String
+                zipCode: String
+                geo: GeoPoint
+            }
+            type LocalProfile @__RelayWeakObject {
+                __relay_model_instance: LocalProfileModel! @relay_resolver(import_path: "LocalProfile", has_output_type: true)
+                displayName: String @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
+                address: LocalAddress @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
+            }
+            extend type User {
+                profile: LocalProfile @relay_resolver(fragment_name: "UserProfile_user", import_path: "Client", has_output_type: true)
+            }
+        "#;
+        let out = render_operation("NestedQuery", source, extensions, false);
+        assert!(
+            out.contains("public data class NestedQuery_LocalAddress_ResolverData("),
+            "missing LocalAddress ResolverData:\n{out}"
+        );
+        assert!(
+            out.contains("public val city: String? = null,"),
+            "missing selected city:\n{out}"
+        );
+        assert!(
+            !out.contains("zipCode"),
+            "unselected zipCode leaked into LocalAddress_ResolverData:\n{out}"
+        );
+        assert!(
+            !out.contains("GeoPoint"),
+            "unselected nested type GeoPoint leaked:\n{out}"
+        );
+    }
+
+    #[test]
+    fn output_type_split_operation_has_valid_kotlin_identifiers_and_no_dangling_variables() {
+        let source = r#"
+            fragment PopStar_user on User {
+                name
+            }
+            fragment OutputType_user on User {
+                pop_star_name {
+                    name
+                }
+            }
+        "#;
+        let extensions = r#"
+            type ClientUser {
+                name: String
+            }
+            extend type User {
+                pop_star_name: ClientUser @relay_resolver(fragment_name: "PopStar_user", import_path: "PopStar", has_output_type: true)
+            }
+        "#;
+        let (schema, programs, config, project_config) =
+            compile_kotlin(source, extensions, false);
+        let mut printer = Printer::with_dedupe(&project_config);
+        let op_name = graphql_ir::OperationDefinitionName(intern::string_key::Intern::intern(
+            "User__pop_star_name$normalization",
+        ));
+        let norm = programs.normalization.operation(op_name).expect("split norm op");
+        let fragment_locations = FragmentLocations::new(programs.reader.fragments());
+        let bytes = crate::artifact_content::kotlin_content::generate_kotlin_split_operation(
+            &config,
+            &project_config,
+            &mut printer,
+            &schema,
+            norm,
+            &Some(Arc::clone(norm)),
+            None,
+            &fragment_locations,
+            false,
+        )
+        .expect("generate_kotlin_split_operation");
+        let out = String::from_utf8(bytes).unwrap();
+        assert!(
+            !out.contains("public object User__pop_star_name$normalization"),
+            "invalid `$` in Kotlin object identifier:\n{out}"
+        );
+        assert!(
+            out.contains("public object User__pop_star_name_NormalizationOperation"),
+            "missing sanitized split operation object:\n{out}"
+        );
+        assert!(
+            !out.contains(": RelayVariables<User__pop_star_name_Normalization>"),
+            "dangling RelayVariables<User__pop_star_name_Normalization>:\n{out}"
+        );
+    }
+
+    #[test]
+    fn abstract_resolver_type_preserves_selected_concrete_inline_fragment_fields() {
+        let source = r#"
+            fragment Card_user on User {
+                name
+            }
+            fragment AbstractCard_user on User {
+                featuredCard {
+                    title
+                    ... on PhotoCard {
+                        imageUrl
+                    }
+                }
+            }
+        "#;
+        let extensions = r#"
+            interface ClientCard {
+                title: String
+            }
+            type PhotoCard implements ClientCard {
+                title: String
+                imageUrl: String
+                unusedSecret: String
+            }
+            extend type User {
+                featuredCard: ClientCard @relay_resolver(fragment_name: "Card_user", import_path: "Card", has_output_type: true)
+            }
+        "#;
+        let out = render_fragment("AbstractCard_user", source, extensions, false);
+        let resolver_data_start = out
+            .find("public data class AbstractCard_user_ClientCard_ResolverData(")
+            .unwrap_or_else(|| panic!("missing ClientCard ResolverData:\n{out}"));
+        let resolver_data_section = &out[resolver_data_start..];
+        let resolver_data_end = resolver_data_section
+            .find("public object AbstractCard_user")
+            .unwrap_or(resolver_data_section.len());
+        let resolver_data_class = &resolver_data_section[..resolver_data_end];
+        assert!(
+            resolver_data_class.contains("public val __typename: String? = null,"),
+            "missing __typename on abstract ResolverData:\n{resolver_data_class}"
+        );
+        assert!(
+            resolver_data_class.contains("public val title: String? = null,"),
+            "missing common field title:\n{resolver_data_class}"
+        );
+        assert!(
+            resolver_data_class.contains("public val imageUrl: String? = null,"),
+            "concrete inline fragment field imageUrl was silently dropped:\n{resolver_data_class}"
+        );
+        assert!(
+            !resolver_data_class.contains("unusedSecret"),
+            "unselected concrete field unusedSecret must NOT be exposed:\n{resolver_data_class}"
+        );
+    }
+
+    #[test]
+    fn enum_field_roundtrips_via_wire_name_and_conditional_non_null_is_nullable() {
+        let source = r#"
+            fragment LocalProfile____relay_model_instance on LocalProfile {
+                __relay_model_instance
+            }
+            fragment UserProfile_user on User {
+                name
+            }
+            query EnumCondQuery($showTitle: Boolean!) {
+                me {
+                    profile {
+                        status
+                        requiredTitle @include(if: $showTitle)
+                    }
+                }
+            }
+        "#;
+        let extensions = r#"
+            enum ProfileStatus {
+                ACTIVE
+                INACTIVE
+            }
+            scalar LocalProfileModel @__RelayCustomScalar(path: "LocalProfile", export_name: "LocalProfile")
+            type LocalProfile @__RelayWeakObject {
+                __relay_model_instance: LocalProfileModel! @relay_resolver(import_path: "LocalProfile", has_output_type: true)
+                status: ProfileStatus @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
+                requiredTitle: String! @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
+            }
+            extend type User {
+                profile: LocalProfile @relay_resolver(fragment_name: "UserProfile_user", import_path: "Client", has_output_type: true)
+            }
+        "#;
+        let out = render_operation("EnumCondQuery", source, extensions, false);
+        assert!(
+            out.contains("ProfileStatus.wireNameOf("),
+            "toMap must serialize enum via wireNameOf:\n{out}"
+        );
+        assert!(
+            out.contains("as? ProfileStatus"),
+            "fromMap should accept typed enum or wire string:\n{out}"
+        );
+        assert!(
+            out.contains("public val requiredTitle: String? = null,"),
+            "conditional non-null field must be nullable so fromMap does not throw:\n{out}"
         );
     }
 }

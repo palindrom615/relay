@@ -463,7 +463,11 @@ pub fn generate_kotlin_split_operation(
         None => String::new(),
     };
     let node_json = printer.print_operation_json(schema, normalization_operation);
-    let object_name = format!("{}Operation", normalization_operation.name.item.0.lookup());
+    let raw_name = normalization_operation.name.item.0.lookup();
+    let sanitized = raw_name
+        .replace("$normalization", "_Normalization")
+        .replace('$', "_");
+    let object_name = format!("{sanitized}Operation");
     let (object, object_scan) = node_object_section(
         &object_name,
         source_hash.map(|s| s.as_str()),
