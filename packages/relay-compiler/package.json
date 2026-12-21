@@ -1,19 +1,33 @@
 {
-  "name": "relay-compiler",
-  "description": "A compiler tool for building GraphQL-driven applications.",
-  "version": "21.0.1",
+  "name": "@palindrom615/relay-compiler",
+  "description": "Relay compiler fork with a Kotlin language target (jetpack-compose-relay). A compiler tool for building GraphQL-driven applications.",
+  "version": "21.0.1-kotlin.1",
   "keywords": [
     "graphql",
-    "relay"
+    "relay",
+    "kotlin"
   ],
   "license": "MIT",
-  "homepage": "https://relay.dev",
-  "bugs": "https://github.com/facebook/relay/issues",
+  "homepage": "https://github.com/palindrom615/relay",
+  "bugs": "https://github.com/palindrom615/relay/issues",
   "repository": {
     "type": "git",
-    "url": "https://github.com/facebook/relay.git",
+    "url": "https://github.com/palindrom615/relay.git",
     "directory": "packages/relay-compiler"
   },
   "main": "index.js",
-  "bin": "cli.js"
+  "bin": "cli.js",
+  "files": [
+    "cli.js",
+    "index.js",
+    "README.md",
+    "linux-x64/relay",
+    "linux-arm64/relay",
+    "macos-x64/relay",
+    "macos-arm64/relay",
+    "win-x64/relay.exe"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
