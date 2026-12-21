@@ -1147,6 +1147,13 @@ fn emit_register_helpers(
     out
 }
 
+fn is_non_null_enum(type_ref: &TypeReference<Type>) -> bool {
+    matches!(
+        type_ref,
+        TypeReference::NonNull(inner) if matches!(inner.as_ref(), TypeReference::Named(Type::Enum(_)))
+    )
+}
+
 fn enum_to_wire_expr(
     expr: &str,
     type_ref: &TypeReference<Type>,
@@ -1162,7 +1169,8 @@ fn enum_to_wire_expr(
             TypeReference::List(elem) => {
                 let item = format!("item{depth}");
                 let inner_expr = enum_to_wire_expr(&item, elem, schema, depth + 1);
-                format!("({expr}).map {{ {item} -> {inner_expr} }}")
+                let map_fn = if is_non_null_enum(elem) { "mapNotNull" } else { "map" };
+                format!("({expr}).{map_fn} {{ {item} -> {inner_expr} }}")
             }
             _ => expr.to_string(),
         },
@@ -1173,7 +1181,8 @@ fn enum_to_wire_expr(
         TypeReference::List(elem) => {
             let item = format!("item{depth}");
             let inner_expr = enum_to_wire_expr(&item, elem, schema, depth + 1);
-            format!("({expr})?.map {{ {item} -> {inner_expr} }}")
+            let map_fn = if is_non_null_enum(elem) { "mapNotNull" } else { "map" };
+            format!("({expr})?.{map_fn} {{ {item} -> {inner_expr} }}")
         }
         _ => expr.to_string(),
     }
@@ -1255,7 +1264,8 @@ fn to_map_expr(
                 if inner_expr == item {
                     expr.to_string()
                 } else {
-                    format!("({expr}).map {{ {item} -> {inner_expr} }}")
+                    let map_fn = if is_non_null_enum(elem) { "mapNotNull" } else { "map" };
+                    format!("({expr}).{map_fn} {{ {item} -> {inner_expr} }}")
                 }
             }
             _ => expr.to_string(),
@@ -1273,7 +1283,8 @@ fn to_map_expr(
             if inner_expr == item {
                 expr.to_string()
             } else {
-                format!("({expr})?.map {{ {item} -> {inner_expr} }}")
+                let map_fn = if is_non_null_enum(elem) { "mapNotNull" } else { "map" };
+                format!("({expr})?.{map_fn} {{ {item} -> {inner_expr} }}")
             }
         }
         _ => expr.to_string(),
@@ -1920,6 +1931,7 @@ mod tests {
                 me {
                     profile {
                         status
+                        statuses
                         requiredTitle @include(if: $showTitle)
                     }
                 }
@@ -1934,6 +1946,7 @@ mod tests {
             type LocalProfile @__RelayWeakObject {
                 __relay_model_instance: LocalProfileModel! @relay_resolver(import_path: "LocalProfile", has_output_type: true)
                 status: ProfileStatus @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
+                statuses: [ProfileStatus!] @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
                 requiredTitle: String! @relay_resolver(fragment_name: "LocalProfile____relay_model_instance", import_path: "LocalProfile", inject_fragment_data: "__relay_model_instance", has_output_type: true)
             }
             extend type User {
@@ -1948,15 +1961,22 @@ mod tests {
         );
         assert!(cls.contains("ProfileStatus.wireNameOf("), "{cls}");
         assert!(cls.contains("takeUnless { it == ProfileStatus.UNKNOWN__ }"), "{cls}");
+        assert!(cls.contains("mapNotNull"), "non-null enum list must use mapNotNull to drop UNKNOWN__:\n{cls}");
         assert!(!cls.contains("put(\"requiredTitle\", requiredTitle)"), "{cls}");
         assert!(cls.contains("as? ProfileStatus"), "{cls}");
         assert!(cls.contains("public val requiredTitle: String? = null,"), "{cls}");
         let reg_status = slice_between(
             &out,
             "public fun registerStatusResolver(",
-            "public fun registerRequiredTitleResolver(",
+            "public fun registerStatusesResolver(",
         );
         assert!(reg_status.contains("ProfileStatus.wireNameOf("), "{reg_status}");
+        let reg_statuses = slice_between(
+            &out,
+            "public fun registerStatusesResolver(",
+            "public fun registerRequiredTitleResolver(",
+        );
+        assert!(reg_statuses.contains("mapNotNull"), "non-null enum list register helper must use mapNotNull:\n{reg_statuses}");
     }
 
     #[test]

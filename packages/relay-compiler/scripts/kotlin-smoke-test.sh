@@ -137,6 +137,10 @@ function score(model) { return null; }
  */
 function status(model) { return null; }
 /**
+ * @relayField LocalProfile.statuses: [ReviewStatus!]
+ */
+function statuses(model) { return null; }
+/**
  * @relayField LocalProfile.updatedAt: DateTime
  */
 function updatedAt(model) { return null; }
@@ -264,6 +268,7 @@ query SmokeRuntimeQuery {
     profile {
       myName: displayName
       status
+      statuses
       updatedAt
       ...BranchA
       ...BranchB
@@ -362,11 +367,13 @@ fun main() {
         displayName = "Alice",
         score = 10,
         status = ReviewStatus.ACTIVE,
+        statuses = listOf(ReviewStatus.ACTIVE, ReviewStatus.UNKNOWN__),
         updatedAt = "2026-12-21T00:00:00Z",
     )
     val p1Map = p1.toMap()
     check(p1Map["status"] == "ACTIVE") { "Expected wire string ACTIVE, got ${p1Map["status"]}" }
-    check(SmokeRuntimeQuery_LocalProfile_ResolverData.fromMap(p1Map) == p1)
+    check(p1Map["statuses"] == listOf("ACTIVE")) { "Non-null enum list must drop UNKNOWN__ instead of putting null: ${p1Map["statuses"]}" }
+    check(SmokeRuntimeQuery_LocalProfile_ResolverData.fromMap(p1Map).statuses == listOf(ReviewStatus.ACTIVE))
 
     val pNullable = SmokeRuntimeQuery_LocalProfile_ResolverData(displayName = null, status = ReviewStatus.UNKNOWN__)
     val pNullableMap = pNullable.toMap()
@@ -423,6 +430,7 @@ fun main() {
     SmokeRuntimeQuery.registerDisplayNameResolver(registry) { dep, _ -> dep?.displayName }
     SmokeRuntimeQuery.registerScoreResolver(registry) { dep, _ -> dep?.score }
     SmokeRuntimeQuery.registerStatusResolver(registry) { dep, _ -> dep?.status }
+    SmokeRuntimeQuery.registerStatusesResolver(registry) { dep, _ -> dep?.statuses }
     SmokeRuntimeQuery.registerUpdatedAtResolver(registry) { dep, _ -> dep?.updatedAt }
     SmokeRuntimeQuery.registerSavedFilterResolver(registry) { _, _ -> SmokeRuntimeQuery_SavedFilter_ResolverData(id = "f1") }
     SmokeRuntimeQuery.registerSavedFilterModelResolver(registry) { id ->
@@ -459,6 +467,7 @@ fun main() {
     val prof = viewer.profile ?: error("profile null")
     check(prof.myName == "Alice") { "Unexpected aliased displayName: ${prof.myName}" }
     check(prof.status == ReviewStatus.ACTIVE) { "Expected ReviewStatus.ACTIVE after wire conversion, got: ${prof.status}" }
+    check(prof.statuses == listOf(ReviewStatus.ACTIVE)) { "Expected non-null enum list [ACTIVE] without UNKNOWN__/null, got: ${prof.statuses}" }
     check(prof.updatedAt == "2026-12-21T00:00:00Z") { "Unexpected custom scalar: ${prof.updatedAt}" }
     check(queryData.savedFilter?.label == "Filter-f1") { "Unexpected savedFilter: ${queryData.savedFilter}" }
     // Verify diamond-spread fragment `LeafScore` reads score = 10 from weak profile record
