@@ -879,7 +879,7 @@ fn write_artifacts<F: Fn() -> bool + Sync + Send>(
                 let path = config.root_dir.join(&artifact.path);
 
                 let codegen_start = Instant::now();
-                let content = artifact.content.as_bytes_with_reader_program(
+                let content = artifact.content.as_bytes(
                     config,
                     project_config,
                     printer,

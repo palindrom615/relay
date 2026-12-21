@@ -75,28 +75,8 @@ pub enum ArtifactContent {
 }
 
 impl ArtifactContent {
-    pub fn as_bytes(
-        &self,
-        config: &Config,
-        project_config: &ProjectConfig,
-        printer: &mut Printer<'_>,
-        schema: &SDLSchema,
-        source_file: SourceLocationKey,
-        fragment_locations: &FragmentLocations,
-    ) -> Vec<u8> {
-        self.as_bytes_with_reader_program(
-            config,
-            project_config,
-            printer,
-            schema,
-            source_file,
-            fragment_locations,
-            None,
-        )
-    }
-
     #[allow(clippy::too_many_arguments)]
-    pub fn as_bytes_with_reader_program(
+    pub fn as_bytes(
         &self,
         config: &Config,
         project_config: &ProjectConfig,
@@ -273,6 +253,7 @@ impl ArtifactContent {
                 source_hash,
                 skip_types,
                 fragment_locations,
+                reader_program,
             )
             .unwrap(),
             ArtifactContent::PreloadableQueryParameters {

@@ -497,6 +497,7 @@ pub fn generate_kotlin_updatable_query(
     source_hash: &str,
     skip_types: bool,
     fragment_locations: &FragmentLocations,
+    reader_program: Option<&Program>,
 ) -> Result<Vec<u8>, FmtError> {
     let operation_fragment = FragmentDefinition {
         name: reader_operation.name.map(|x| FragmentDefinitionName(x.0)),
@@ -519,22 +520,40 @@ pub fn generate_kotlin_updatable_query(
         )
     };
     let node_json = printer.print_updatable_query_json(schema, &operation_fragment);
-    let object_name = format!("{}Updatable", reader_operation.name.item.0.lookup());
+    let base_name = reader_operation.name.item.0.lookup();
+    let object_name = format!("{base_name}Updatable");
+    let resolver_emit = emit_kotlin_resolvers(
+        base_name,
+        &reader_operation.selections,
+        reader_operation.type_,
+        schema,
+        project_config,
+        reader_program,
+    );
+    let mut members = vec![
+        "    public val fragment: ReaderFragment by lazy { RelayArtifactJson.parseUpdatableQuery(nodeJson) }".to_string(),
+    ];
+    members.extend(resolver_emit.register_helpers);
     let (object, object_scan) = node_object_section(
         &object_name,
         Some(source_hash),
         &node_json,
         None,
-        &["    public val fragment: ReaderFragment by lazy { RelayArtifactJson.parseUpdatableQuery(nodeJson) }".to_string()],
+        &members,
     );
-    let scan = format!("{types}{object_scan}");
+    let scan = format!("{types}{}{object_scan}", resolver_emit.data_classes);
+    let mut sections = vec![types];
+    if !resolver_emit.data_classes.is_empty() {
+        sections.push(resolver_emit.data_classes);
+    }
+    sections.push(object);
     assemble(
         config,
         project_config,
         reader_operation.name.item.0,
         vec![],
         &scan,
-        vec![types, object],
+        sections,
     )
 }
 

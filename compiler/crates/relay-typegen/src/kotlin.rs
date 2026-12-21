@@ -65,13 +65,13 @@
 //!   adapter, which walks reader selections, emits nullable refs for
 //!   conditional spreads. Conditional *fields* are optional properties
 //!   and parse as null when absent, as in the adapter.
-//! - Relay Resolver `ResolverData` classes and `register<Field>Resolver`
-//!   helpers are not generated: the typegen AST carries resolver return
-//!   types only as opaque identifiers / model-type aliases, without the
-//!   per-artifact selected-field shape the adapter derives from reader
-//!   selections + schema. Resolver implementations are registered
-//!   manually against the runtime registry; model types alias to
-//!   `Map<String, Any?>` in `RelaySchemaTypes.kt`.
+//! - Relay Resolver `ResolverData` classes (selection-limited per
+//!   artifact) and typed `register<Field>Resolver` /
+//!   `register<Type>ModelResolver` helpers are generated in
+//!   `relay-compiler::artifact_content::kotlin_resolvers` from the
+//!   compiled reader IR + schema + `programs.reader` fragment map.
+//!   `RelaySchemaTypes.kt` retains `public typealias <Model> = Map<String, Any?>`
+//!   for internal `____relay_model_instance` fragment compatibility.
 //! - a plural fragment's `$data` is a `List<...>` typealias; its
 //!   `_parse(raw)` wraps the single snapshot map in a one-element list
 //!   (the runtime `parseData` contract is map-shaped).
