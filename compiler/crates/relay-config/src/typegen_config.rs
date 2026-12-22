@@ -194,7 +194,7 @@ pub struct TypegenConfig {
 
     /// # For Kotlin type generation
     /// Package declaration emitted at the top of generated `.kt` artifacts,
-    /// e.g. "io.relaykotlin.sample.generated". When unset, no package
+    /// e.g. "io.github.palindrom615.relay.sample.generated". When unset, no package
     /// declaration is emitted.
     #[serde(default)]
     pub kotlin_package: Option<String>,

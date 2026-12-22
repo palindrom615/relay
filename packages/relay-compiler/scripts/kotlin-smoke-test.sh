@@ -12,7 +12,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 RELAY_BIN="${1:-${RELAY_BIN:-$REPO_ROOT/compiler/target/debug/relay}}"
-RUNTIME_JAR="${2:-${RELAY_RUNTIME_JAR:-$REPO_ROOT/../jetpack-compose-relay/relay-runtime/build/libs/relay-runtime-jvm-0.2.0.jar}}"
+RUNTIME_JAR="${2:-${RELAY_RUNTIME_JAR:-$REPO_ROOT/../jetpack-compose-relay/relay-runtime/build/libs/relay-runtime-jvm-0.3.0.jar}}"
 GRADLE_CACHE="${GRADLE_CACHE_DIR:-$HOME/.gradle/caches/modules-2/files-2.1}"
 
 if [ ! -x "$RELAY_BIN" ]; then
@@ -324,7 +324,7 @@ cat > "$WORKDIR/relay.config.json" <<'EOF'
   "schemaExtensions": ["./clientSchema.graphql"],
   "artifactDirectory": "./__generated__",
   "language": "kotlin",
-  "kotlinPackage": "io.relaykotlin.smoke.generated",
+  "kotlinPackage": "io.github.palindrom615.relay.smoke.generated",
   "customScalarTypes": {
     "DateTime": "kotlin.String"
   },
@@ -347,13 +347,13 @@ for secret in secretNote internalTag unusedBody zipCode secretToken internalText
 done
 
 cat > "$WORKDIR/SmokeMain.kt" <<'EOF'
-package io.relaykotlin.smoke
+package io.github.palindrom615.relay.smoke
 
-import io.relaykotlin.runtime.store.ROOT_ID
-import io.relaykotlin.runtime.store.RelayResolverRegistry
-import io.relaykotlin.runtime.store.RelayStore
-import io.relaykotlin.runtime.store.SingularReaderSelector
-import io.relaykotlin.smoke.generated.*
+import io.github.palindrom615.relay.runtime.store.ROOT_ID
+import io.github.palindrom615.relay.runtime.store.RelayResolverRegistry
+import io.github.palindrom615.relay.runtime.store.RelayStore
+import io.github.palindrom615.relay.runtime.store.SingularReaderSelector
+import io.github.palindrom615.relay.smoke.generated.*
 
 fun main() {
     RelayPossibleTypes.register()
@@ -493,4 +493,4 @@ java -cp "$COMPILER_CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
   "$WORKDIR/__generated__"/*.kt "$WORKDIR/SmokeMain.kt"
 
 echo "[3/3] Running JVM runtime smoke assertions..."
-java -cp "$WORKDIR/smoke.jar:$CP" io.relaykotlin.smoke.SmokeMainKt
+java -cp "$WORKDIR/smoke.jar:$CP" io.github.palindrom615.relay.smoke.SmokeMainKt

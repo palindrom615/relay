@@ -1644,7 +1644,7 @@ mod tests {
             }
         "#;
         let out = render_fragment("UserCard_user", source, extensions, false);
-        assert!(out.contains("import io.relaykotlin.runtime.store.RelayResolverRegistry"));
+        assert!(out.contains("import io.github.palindrom615.relay.runtime.store.RelayResolverRegistry"));
         assert!(out.contains("public fun registerGreetingResolver("));
         assert!(out.contains(
             "resolver: (dep: UserGreeting_user_Data?, args: Map<String, Any?>) -> String?"

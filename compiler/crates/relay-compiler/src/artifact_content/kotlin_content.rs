@@ -79,63 +79,72 @@ use crate::config::ProjectConfig;
 const RUNTIME_IMPORTS: &[(&str, &str)] = &[
     (
         "ConcreteRequest",
-        "io.relaykotlin.runtime.query.ConcreteRequest",
+        "io.github.palindrom615.relay.runtime.query.ConcreteRequest",
     ),
-    ("DataID", "io.relaykotlin.runtime.store.DataID"),
-    ("FragmentRef", "io.relaykotlin.runtime.query.FragmentRef"),
+    ("DataID", "io.github.palindrom615.relay.runtime.store.DataID"),
+    (
+        "FragmentRef",
+        "io.github.palindrom615.relay.runtime.query.FragmentRef",
+    ),
     (
         "ReaderFragment",
-        "io.relaykotlin.runtime.query.ReaderFragment",
+        "io.github.palindrom615.relay.runtime.query.ReaderFragment",
     ),
     (
         "RelayArtifactJson",
-        "io.relaykotlin.runtime.query.RelayArtifactJson",
+        "io.github.palindrom615.relay.runtime.query.RelayArtifactJson",
     ),
     (
         "RelayFragment",
-        "io.relaykotlin.runtime.query.RelayFragment",
+        "io.github.palindrom615.relay.runtime.query.RelayFragment",
     ),
     (
         "RelayMutation",
-        "io.relaykotlin.runtime.query.RelayMutation",
+        "io.github.palindrom615.relay.runtime.query.RelayMutation",
     ),
-    ("RelayQuery", "io.relaykotlin.runtime.query.RelayQuery"),
-    ("RelayResult", "io.relaykotlin.runtime.query.RelayResult"),
+    (
+        "RelayQuery",
+        "io.github.palindrom615.relay.runtime.query.RelayQuery",
+    ),
+    (
+        "RelayResult",
+        "io.github.palindrom615.relay.runtime.query.RelayResult",
+    ),
     (
         "RelaySubscription",
-        "io.relaykotlin.runtime.query.RelaySubscription",
+        "io.github.palindrom615.relay.runtime.query.RelaySubscription",
     ),
     (
         "RelayVariables",
-        "io.relaykotlin.runtime.query.RelayVariables",
+        "io.github.palindrom615.relay.runtime.query.RelayVariables",
     ),
     (
         "NormalizationOperation",
-        "io.relaykotlin.runtime.query.NormalizationOperation",
+        "io.github.palindrom615.relay.runtime.query.NormalizationOperation",
     ),
     (
         "PaginationMetadata",
-        "io.relaykotlin.runtime.query.PaginationMetadata",
+        "io.github.palindrom615.relay.runtime.query.PaginationMetadata",
     ),
     (
         "PossibleTypesRegistry",
-        "io.relaykotlin.runtime.query.PossibleTypesRegistry",
+        "io.github.palindrom615.relay.runtime.query.PossibleTypesRegistry",
     ),
     (
         "RelayPaginationFragment",
-        "io.relaykotlin.runtime.query.RelayPaginationFragment",
+        "io.github.palindrom615.relay.runtime.query.RelayPaginationFragment",
     ),
     (
         "RelayRefetchableFragment",
-        "io.relaykotlin.runtime.query.RelayRefetchableFragment",
+        "io.github.palindrom615.relay.runtime.query.RelayRefetchableFragment",
     ),
     (
         "RelayResolverRegistry",
-        "io.relaykotlin.runtime.store.RelayResolverRegistry",
+        "io.github.palindrom615.relay.runtime.store.RelayResolverRegistry",
     ),
     (
         "RequestParameters",
-        "io.relaykotlin.runtime.query.RequestParameters",
+        "io.github.palindrom615.relay.runtime.query.RequestParameters",
     ),
 ];
 
